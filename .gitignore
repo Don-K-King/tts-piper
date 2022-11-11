@@ -3,6 +3,14 @@
 *.log
 tmp/
 
-build/
-data/
-*.wav
+*.py[cod]
+*.egg
+build
+htmlcov
+
+/data/
+/build/
+/local/
+*.so
+
+.venv/
