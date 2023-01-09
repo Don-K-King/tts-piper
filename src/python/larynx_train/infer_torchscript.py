@@ -32,10 +32,7 @@ def main():
     model = torch.jit.load(args.model)
 
     # Inference only
-    # model.eval()
-
-    # with torch.no_grad():
-    #     model.model_g.dec.remove_weight_norm()
+    model.eval()
 
     for i, line in enumerate(sys.stdin):
         line = line.strip()
@@ -49,7 +46,6 @@ def main():
 
         text = torch.LongTensor(phoneme_ids).unsqueeze(0)
         text_lengths = torch.LongTensor([len(phoneme_ids)])
-        # scales = [0.667, 1.0, 0.8]
         sid = torch.LongTensor([speaker_id]) if speaker_id is not None else None
 
         start_time = time.perf_counter()
