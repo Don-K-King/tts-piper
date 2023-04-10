@@ -6,13 +6,13 @@ import sys
 
 import torch
 
-_SPEAKER_ID = 0
-
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("-m", "--model", required=True, help="Path to Onnx model file")
-    parser.add_argument("-c", "--config", help="Path to model config file")
+    parser.add_argument(
+        "-m", "--model", required=True, help="Path to generator file (.pt)"
+    )
+    parser.add_argument("-c", "--config", help="Path to model config file (.json)")
     args = parser.parse_args()
 
     if not args.config:
