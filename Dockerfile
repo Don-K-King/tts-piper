@@ -1,52 +1,62 @@
-FROM debian:bullseye as build
-ARG TARGETARCH
-ARG TARGETVARIANT
+# ============================================================================
+# Piper TTS Service Image — für den client-Stack
+# ----------------------------------------------------------------------------
+# Dieses Dockerfile baut einen lauffähigen HTTP-Service auf Basis des im Repo
+# vorhandenen Python-Wrappers (`src/python_run/piper`). Die Inferenz läuft
+# über onnxruntime (CPU), das C++-Binary wird hier nicht benötigt.
+#
+# Den ursprünglichen Release-Build (C++-Binary als tar.gz für Bare-Metal-
+# Installationen) findest du in `Dockerfile.cppbuild`.
+#
+# Bauen:
+#   docker build -t registry.example/piper:latest .
+#
+# Siehe `docker-service-integration.md` für die Hintergründe.
+# ============================================================================
 
-ENV LANG C.UTF-8
-ENV DEBIAN_FRONTEND=noninteractive
+FROM python:3.11-slim
 
-RUN apt-get update && \
-    apt-get install --yes --no-install-recommends \
-        build-essential cmake ca-certificates curl pkg-config git
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    DEBIAN_FRONTEND=noninteractive
 
-WORKDIR /build
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        ca-certificates \
+        curl \
+        espeak-ng \
+        libespeak-ng-dev \
+        libsndfile1 \
+    && rm -rf /var/lib/apt/lists/*
 
-COPY ./ ./
-RUN cmake -Bbuild -DCMAKE_INSTALL_PREFIX=install
-RUN cmake --build build --config Release
-RUN cmake --install build
+# Non-Root User analog zu den anderen client-Services (UID/GID 1000)
+RUN groupadd -g 1000 appuser \
+    && useradd -m -u 1000 -g 1000 -s /bin/bash appuser
 
-# Do a test run
-RUN ./build/piper --help
+WORKDIR /app
 
-# Build .tar.gz to keep symlinks
-WORKDIR /dist
-RUN mkdir -p piper && \
-    cp -dR /build/install/* ./piper/ && \
-    tar -czf "piper_${TARGETARCH}${TARGETVARIANT}.tar.gz" piper/
+# Python-Package aus diesem Repo installieren — inkl. Flask-Extras für den
+# HTTP-Server. Das Package `piper-tts` v1.2.0 enthält den Inference-Code und
+# das CLI `python -m piper.http_server`.
+COPY src/python_run/ /tmp/piper-pkg/
+RUN pip install --no-cache-dir "/tmp/piper-pkg[http]" \
+    && rm -rf /tmp/piper-pkg
 
-# -----------------------------------------------------------------------------
+# Voice-Cache und Default-Datenverzeichnis vorbereiten
+RUN mkdir -p /home/appuser/.cache/piper /voices \
+    && chown -R appuser:appuser /home/appuser /voices
 
-# FROM debian:bullseye as test
-# ARG TARGETARCH
-# ARG TARGETVARIANT
+# Entrypoint-Wrapper, der die Voice-Auswahl aus der Env-Variable übernimmt
+COPY --chown=appuser:appuser docker/entrypoint.sh /app/entrypoint.sh
+RUN chmod +x /app/entrypoint.sh
 
-# WORKDIR /test
+USER appuser
 
-# COPY local/en-us/lessac/low/en-us-lessac-low.onnx \
-#      local/en-us/lessac/low/en-us-lessac-low.onnx.json ./
+ENV PIPER_VOICE=de_DE-thorsten-medium \
+    PIPER_PORT=5000 \
+    PIPER_HOST=0.0.0.0 \
+    PIPER_DATA_DIR=/voices
 
-# # Run Piper on a test sentence and verify that the WAV file isn't empty
-# COPY --from=build /dist/piper_*.tar.gz ./
-# RUN tar -xzf piper*.tar.gz
-# RUN echo 'This is a test.' | ./piper/piper -m en-us-lessac-low.onnx -f test.wav
-# RUN if [ ! -f test.wav ]; then exit 1; fi
-# RUN size="$(wc -c < test.wav)"; \
-#     if [ "${size}" -lt "1000" ]; then echo "File size is ${size} bytes"; exit 1; fi
+EXPOSE 5000
 
-# -----------------------------------------------------------------------------
-
-FROM scratch
-
-# COPY --from=test /test/piper_*.tar.gz /test/test.wav ./
-COPY --from=build /dist/piper_*.tar.gz ./
+CMD ["/app/entrypoint.sh"]
