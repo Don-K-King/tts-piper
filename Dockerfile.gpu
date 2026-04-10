@@ -1,0 +1,124 @@
+# syntax=docker/dockerfile:1.7
+# ============================================================================
+# client-piper-gpu
+# ----------------------------------------------------------------------------
+# GPU-Variante: CUDA 12.8.1 + cuDNN + onnxruntime-gpu 1.20.1. Unterstützt
+# alle modernen NVIDIA-Generationen (Turing/Ampere/Hopper/Blackwell — RTX
+# PRO 6000 inklusive).
+#
+# Für CPU-only Hosts ist die CPU-Variante (Dockerfile.cpu) deutlich
+# schlanker (~250 MB Base statt ~3 GB CUDA + 50 MB onnxruntime statt ~500 MB
+# onnxruntime-gpu).
+# ============================================================================
+FROM nvidia/cuda:12.8.1-cudnn-runtime-ubuntu22.04
+
+ARG PIPER_ENABLE_GPU_RUNTIME=1
+ARG PIPER_TTS_VERSION=1.3.0
+# onnxruntime-gpu 1.20.x adds CUDA 12.8 support and works with Blackwell.
+# Older 1.18.x was tied to CUDA 11.8.
+ARG ONNXRUNTIME_GPU_VERSION=1.20.1
+
+# ----------------------------------------------------------------------------
+# BAKED_VOICES — welche Voices beim `docker build` ins Image gezogen werden.
+# Diese Voices stecken nach dem Build unter /opt/baked-voices, das Image ist
+# komplett self-contained: kein Volume, kein NFS, kein Voice-Download zur
+# Laufzeit. Der Service liest direkt aus /opt/baked-voices.
+#
+# Drei Modi:
+#
+#   Alle Voices aus required-voices.txt (158 Stück, ~5 GB Image-Wachstum)
+#   --- DEFAULT für Produktion und Air-Gap-Setups ---
+#     docker build --build-arg BAKED_VOICES="all" ...
+#
+#   Einzelne Voices (Space-getrennt) — für schnellen Test:
+#     docker build --build-arg BAKED_VOICES="de_DE-thorsten-high" ...
+#
+# Voice-Downloads werden via BuildKit cache mount cached. Beim ersten Build
+# werden alle Voices von Hugging Face gezogen, bei späteren Builds nutzt
+# BuildKit den lokalen Cache wieder. So wird kein Repo-Speicher benötigt
+# und auch keine HF-Rate-Limits durch wiederholte Downloads erreicht.
+#
+# Cache aufräumen (falls nötig):
+#   docker buildx prune --filter type=exec.cachemount
+# ----------------------------------------------------------------------------
+ARG BAKED_VOICES="all"
+
+ENV DEBIAN_FRONTEND=noninteractive \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        ca-certificates \
+        curl \
+        espeak-ng \
+        libespeak-ng-dev \
+        libsndfile1 \
+        python3 \
+        python3-pip \
+        tini \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN groupadd -g 1000 appuser \
+    && useradd -m -u 1000 -g 1000 -s /bin/bash appuser
+
+WORKDIR /app
+
+COPY docker/entrypoint.sh /app/entrypoint.sh
+COPY docker/required-voices.txt /app/required-voices.txt
+COPY script/manage_voices.py /app/manage_voices.py
+
+RUN chmod +x /app/entrypoint.sh /app/manage_voices.py \
+    && python3 -m pip install --no-cache-dir "piper-tts[http]==${PIPER_TTS_VERSION}" \
+    && python3 -m pip install --no-cache-dir "numpy<2" \
+    && if [ "${PIPER_ENABLE_GPU_RUNTIME}" = "1" ]; then \
+        python3 -m pip uninstall -y onnxruntime \
+        && python3 -m pip install --no-cache-dir "onnxruntime-gpu==${ONNXRUNTIME_GPU_VERSION}"; \
+    fi \
+    && mkdir -p /home/appuser/.cache/piper /opt/baked-voices
+
+# Voice-Bake-Schritt: lädt die in BAKED_VOICES gelisteten Voices (oder das
+# komplette Manifest, wenn BAKED_VOICES="all") vom Hugging-Face-Mirror in
+# das Image. Nach diesem Step ist /opt/baked-voices das einzige Voice-
+# Verzeichnis, aus dem der Service zur Laufzeit liest.
+#
+# BuildKit cache mount: erneute Builds nutzen die bereits heruntergeladenen
+# Voices aus dem persistenten Cache wieder, sparen Bandbreite + HF-Rate-
+# Limits.
+RUN --mount=type=cache,target=/var/cache/piper-voices,id=piper-voices,sharing=locked \
+    /bin/bash -c 'set -euo pipefail; \
+        case "${BAKED_VOICES}" in \
+            all|ALL|"*") \
+                echo "[piper-build] baking ALL voices from required-voices.txt"; \
+                python3 /app/manage_voices.py seed --data-dir /var/cache/piper-voices; \
+                ;; \
+            "") \
+                echo "[piper-build] WARNING: BAKED_VOICES is empty — no voices baked"; \
+                ;; \
+            *) \
+                echo "[piper-build] baking voices: ${BAKED_VOICES}"; \
+                ARGS=""; \
+                for v in ${BAKED_VOICES}; do ARGS="${ARGS} --voice ${v}"; done; \
+                python3 /app/manage_voices.py seed --data-dir /var/cache/piper-voices ${ARGS}; \
+                ;; \
+        esac; \
+        echo "[piper-build] copying voices from cache to /opt/baked-voices"; \
+        cp -a /var/cache/piper-voices/. /opt/baked-voices/; \
+        du -sh /opt/baked-voices'
+
+RUN chown -R appuser:appuser /home/appuser /app /opt/baked-voices
+
+USER appuser
+
+ENV PIPER_VOICE=de_DE-thorsten-high \
+    PIPER_PORT=5000 \
+    PIPER_HOST=0.0.0.0 \
+    PIPER_DATA_DIR=/opt/baked-voices \
+    PIPER_REQUIRED_VOICES_MANIFEST=/app/required-voices.txt \
+    PIPER_STRICT_LOCAL_ONLY=true \
+    PIPER_VERIFY_ALL_VOICES=false \
+    PIPER_USE_CUDA=auto
+
+EXPOSE 5000
+
+ENTRYPOINT ["/usr/bin/tini", "--", "/app/entrypoint.sh"]

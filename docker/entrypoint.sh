@@ -1,16 +1,20 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-VOICE="${PIPER_VOICE:-de_DE-thorsten-medium}"
+VOICE="${PIPER_VOICE:-de_DE-thorsten-high}"
 PORT="${PIPER_PORT:-5000}"
 HOST="${PIPER_HOST:-0.0.0.0}"
-DATA_DIR="${PIPER_DATA_DIR:-/voices}"
+DATA_DIR="${PIPER_DATA_DIR:-/opt/baked-voices}"
 USE_CUDA="${PIPER_USE_CUDA:-auto}"
 STRICT_LOCAL_ONLY="${PIPER_STRICT_LOCAL_ONLY:-true}"
-VERIFY_ALL_VOICES="${PIPER_VERIFY_ALL_VOICES:-true}"
+VERIFY_ALL_VOICES="${PIPER_VERIFY_ALL_VOICES:-false}"
 REQUIRED_VOICES_MANIFEST="${PIPER_REQUIRED_VOICES_MANIFEST:-/app/required-voices.txt}"
 
-mkdir -p "${DATA_DIR}"
+# DATA_DIR ist normalerweise /opt/baked-voices (read-only aus dem Image-Layer)
+# und enthält die beim Build gebakenen Voices. Wenn der Betreiber zur Laufzeit
+# zusätzliche Voices über ein Volume mounten will, kann er DATA_DIR
+# überschreiben — das Verzeichnis wird dann hier (best-effort) erzeugt.
+mkdir -p "${DATA_DIR}" 2>/dev/null || true
 
 if [ "${VERIFY_ALL_VOICES,,}" = "true" ] || [ "${VERIFY_ALL_VOICES}" = "1" ]; then
     python3 /app/manage_voices.py verify \

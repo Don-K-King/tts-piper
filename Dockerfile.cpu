@@ -1,0 +1,92 @@
+# syntax=docker/dockerfile:1.7
+# ============================================================================
+# client-piper-cpu
+# ----------------------------------------------------------------------------
+# CPU-Variante: python:3.11-slim Base. Schlankes Image (~250 MB Base statt
+# ~3 GB CUDA), nutzt onnxruntime CPU statt onnxruntime-gpu (~50 MB statt
+# ~500 MB). Läuft auf jedem Host ohne NVIDIA-Treiber.
+#
+# Voices werden — wie bei der GPU-Variante — beim Build via BAKED_VOICES
+# Build-Arg ins Image gebakened. Default: alle 158 Voices.
+# ============================================================================
+
+FROM python:3.11-slim
+
+ARG PIPER_TTS_VERSION=1.3.0
+
+# ----------------------------------------------------------------------------
+# BAKED_VOICES — siehe Dockerfile.gpu für ausführliche Doku.
+#
+#   all | ALL | "*"     → alle 158 Voices aus required-voices.txt (~5 GB)
+#   "de_DE-thorsten-high en_US-amy-medium ..." → einzelne Voices
+#
+# Default für Produktion und Air-Gap-Setups: alle Voices.
+# ----------------------------------------------------------------------------
+ARG BAKED_VOICES="all"
+
+ENV DEBIAN_FRONTEND=noninteractive \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        ca-certificates \
+        curl \
+        espeak-ng \
+        libespeak-ng-dev \
+        libsndfile1 \
+        tini \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN groupadd -g 1000 appuser \
+    && useradd -m -u 1000 -g 1000 -s /bin/bash appuser
+
+WORKDIR /app
+
+COPY docker/entrypoint.sh /app/entrypoint.sh
+COPY docker/required-voices.txt /app/required-voices.txt
+COPY script/manage_voices.py /app/manage_voices.py
+
+RUN chmod +x /app/entrypoint.sh /app/manage_voices.py \
+    && python3 -m pip install --no-cache-dir "piper-tts[http]==${PIPER_TTS_VERSION}" \
+    && python3 -m pip install --no-cache-dir "numpy<2" \
+    && mkdir -p /home/appuser/.cache/piper /opt/baked-voices
+
+# Voice-Bake mit BuildKit cache mount (erneute Builds nutzen den Cache wieder).
+RUN --mount=type=cache,target=/var/cache/piper-voices,id=piper-voices,sharing=locked \
+    /bin/bash -c 'set -euo pipefail; \
+        case "${BAKED_VOICES}" in \
+            all|ALL|"*") \
+                echo "[piper-build] baking ALL voices from required-voices.txt"; \
+                python3 /app/manage_voices.py seed --data-dir /var/cache/piper-voices; \
+                ;; \
+            "") \
+                echo "[piper-build] WARNING: BAKED_VOICES is empty — no voices baked"; \
+                ;; \
+            *) \
+                echo "[piper-build] baking voices: ${BAKED_VOICES}"; \
+                ARGS=""; \
+                for v in ${BAKED_VOICES}; do ARGS="${ARGS} --voice ${v}"; done; \
+                python3 /app/manage_voices.py seed --data-dir /var/cache/piper-voices ${ARGS}; \
+                ;; \
+        esac; \
+        echo "[piper-build] copying voices from cache to /opt/baked-voices"; \
+        cp -a /var/cache/piper-voices/. /opt/baked-voices/; \
+        du -sh /opt/baked-voices'
+
+RUN chown -R appuser:appuser /home/appuser /app /opt/baked-voices
+
+USER appuser
+
+ENV PIPER_VOICE=de_DE-thorsten-high \
+    PIPER_PORT=5000 \
+    PIPER_HOST=0.0.0.0 \
+    PIPER_DATA_DIR=/opt/baked-voices \
+    PIPER_REQUIRED_VOICES_MANIFEST=/app/required-voices.txt \
+    PIPER_STRICT_LOCAL_ONLY=true \
+    PIPER_VERIFY_ALL_VOICES=false \
+    PIPER_USE_CUDA=false
+
+EXPOSE 5000
+
+ENTRYPOINT ["/usr/bin/tini", "--", "/app/entrypoint.sh"]
