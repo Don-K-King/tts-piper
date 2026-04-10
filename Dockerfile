@@ -16,6 +16,8 @@
 
 FROM python:3.11-slim
 
+ARG PIPER_ENABLE_GPU_RUNTIME=1
+
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     DEBIAN_FRONTEND=noninteractive
@@ -40,6 +42,10 @@ WORKDIR /app
 # das CLI `python -m piper.http_server`.
 COPY src/python_run/ /tmp/piper-pkg/
 RUN pip install --no-cache-dir "/tmp/piper-pkg[http]" \
+    && if [ "${PIPER_ENABLE_GPU_RUNTIME}" = "1" ]; then \
+        pip uninstall -y onnxruntime \
+        && pip install --no-cache-dir "onnxruntime-gpu>=1.11.0,<2"; \
+    fi \
     && rm -rf /tmp/piper-pkg
 
 # Voice-Cache und Default-Datenverzeichnis vorbereiten
@@ -55,7 +61,8 @@ USER appuser
 ENV PIPER_VOICE=de_DE-thorsten-medium \
     PIPER_PORT=5000 \
     PIPER_HOST=0.0.0.0 \
-    PIPER_DATA_DIR=/voices
+    PIPER_DATA_DIR=/voices \
+    PIPER_USE_CUDA=auto
 
 EXPOSE 5000
 
