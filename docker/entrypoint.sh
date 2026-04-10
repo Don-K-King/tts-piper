@@ -1,26 +1,74 @@
 #!/usr/bin/env bash
-# ============================================================================
-# Piper HTTP-Service Entrypoint
-# ----------------------------------------------------------------------------
-# Startet `python -m piper.http_server` mit der Voice aus der Env-Variable
-# PIPER_VOICE. Voraussetzung: das pip-Package piper-tts[http] ist installiert.
-# Fehlende Voice-Modelle werden beim Start automatisch von Hugging Face
-# heruntergeladen und ins PIPER_DATA_DIR abgelegt.
-# ============================================================================
 set -euo pipefail
 
 VOICE="${PIPER_VOICE:-de_DE-thorsten-medium}"
 PORT="${PIPER_PORT:-5000}"
 HOST="${PIPER_HOST:-0.0.0.0}"
 DATA_DIR="${PIPER_DATA_DIR:-/voices}"
+USE_CUDA="${PIPER_USE_CUDA:-auto}"
+STRICT_LOCAL_ONLY="${PIPER_STRICT_LOCAL_ONLY:-true}"
+VERIFY_ALL_VOICES="${PIPER_VERIFY_ALL_VOICES:-true}"
+REQUIRED_VOICES_MANIFEST="${PIPER_REQUIRED_VOICES_MANIFEST:-/app/required-voices.txt}"
 
 mkdir -p "${DATA_DIR}"
 
-echo "[piper-entrypoint] starting voice='${VOICE}' port=${PORT} data_dir=${DATA_DIR}"
+if [ "${VERIFY_ALL_VOICES,,}" = "true" ] || [ "${VERIFY_ALL_VOICES}" = "1" ]; then
+    python3 /app/manage_voices.py verify \
+        --data-dir "${DATA_DIR}" \
+        --manifest "${REQUIRED_VOICES_MANIFEST}" \
+        --skip-hash-check
+fi
 
-exec python -m piper.http_server \
-    --model "${VOICE}" \
-    --host "${HOST}" \
-    --port "${PORT}" \
+python3 /app/manage_voices.py verify \
     --data-dir "${DATA_DIR}" \
-    --download-dir "${DATA_DIR}"
+    --voice "${VOICE}" \
+    --skip-hash-check
+
+CUDA_FLAG=""
+AVAILABLE_PROVIDERS="$(python3 - <<'PY'
+import onnxruntime as ort
+print(",".join(ort.get_available_providers()))
+PY
+)"
+
+case "${USE_CUDA,,}" in
+    1|true|yes|on)
+        if [[ "${AVAILABLE_PROVIDERS}" == *CUDAExecutionProvider* ]] && [ -c /dev/nvidiactl ]; then
+            CUDA_FLAG="--cuda"
+        else
+            echo "[piper-entrypoint] PIPER_USE_CUDA=true but CUDAExecutionProvider is unavailable (${AVAILABLE_PROVIDERS})" >&2
+            exit 12
+        fi
+        ;;
+    0|false|no|off)
+        ;;
+    auto)
+        if [ -c /dev/nvidiactl ] && [[ "${AVAILABLE_PROVIDERS}" == *CUDAExecutionProvider* ]]; then
+            CUDA_FLAG="--cuda"
+        fi
+        ;;
+    *)
+        echo "[piper-entrypoint] invalid PIPER_USE_CUDA='${USE_CUDA}' (expected: auto|true|false)" >&2
+        exit 2
+        ;;
+esac
+
+if [ "${STRICT_LOCAL_ONLY,,}" = "true" ] || [ "${STRICT_LOCAL_ONLY}" = "1" ]; then
+    echo "[piper-entrypoint] strict local voices enabled"
+fi
+
+echo "[piper-entrypoint] starting voice='${VOICE}' port=${PORT} data_dir=${DATA_DIR} cuda='${CUDA_FLAG:---cpu}' providers='${AVAILABLE_PROVIDERS}'"
+
+cmd=(
+    python3 -m piper.http_server
+    --model "${VOICE}"
+    --host "${HOST}"
+    --port "${PORT}"
+    --data-dir "${DATA_DIR}"
+)
+
+if [ -n "${CUDA_FLAG}" ]; then
+    cmd+=("${CUDA_FLAG}")
+fi
+
+exec "${cmd[@]}"

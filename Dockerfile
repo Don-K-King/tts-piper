@@ -1,24 +1,12 @@
-# ============================================================================
-# Piper TTS Service Image — für den client-Stack
-# ----------------------------------------------------------------------------
-# Dieses Dockerfile baut einen lauffähigen HTTP-Service auf Basis des im Repo
-# vorhandenen Python-Wrappers (`src/python_run/piper`). Die Inferenz läuft
-# über onnxruntime (CPU), das C++-Binary wird hier nicht benötigt.
-#
-# Den ursprünglichen Release-Build (C++-Binary als tar.gz für Bare-Metal-
-# Installationen) findest du in `Dockerfile.cppbuild`.
-#
-# Bauen:
-#   docker build -t registry.example/piper:latest .
-#
-# Siehe `docker-service-integration.md` für die Hintergründe.
-# ============================================================================
+FROM nvidia/cuda:11.8.0-cudnn8-runtime-ubuntu22.04
 
-FROM python:3.11-slim
+ARG PIPER_ENABLE_GPU_RUNTIME=1
+ARG PIPER_TTS_VERSION=1.3.0
+ARG ONNXRUNTIME_GPU_VERSION=1.18.0
 
-ENV PYTHONDONTWRITEBYTECODE=1 \
-    PYTHONUNBUFFERED=1 \
-    DEBIAN_FRONTEND=noninteractive
+ENV DEBIAN_FRONTEND=noninteractive \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
@@ -27,36 +15,41 @@ RUN apt-get update \
         espeak-ng \
         libespeak-ng-dev \
         libsndfile1 \
+        python3 \
+        python3-pip \
+        tini \
     && rm -rf /var/lib/apt/lists/*
 
-# Non-Root User analog zu den anderen client-Services (UID/GID 1000)
 RUN groupadd -g 1000 appuser \
     && useradd -m -u 1000 -g 1000 -s /bin/bash appuser
 
 WORKDIR /app
 
-# Python-Package aus diesem Repo installieren — inkl. Flask-Extras für den
-# HTTP-Server. Das Package `piper-tts` v1.2.0 enthält den Inference-Code und
-# das CLI `python -m piper.http_server`.
-COPY src/python_run/ /tmp/piper-pkg/
-RUN pip install --no-cache-dir "/tmp/piper-pkg[http]" \
-    && rm -rf /tmp/piper-pkg
+COPY docker/entrypoint.sh /app/entrypoint.sh
+COPY docker/required-voices.txt /app/required-voices.txt
+COPY script/manage_voices.py /app/manage_voices.py
 
-# Voice-Cache und Default-Datenverzeichnis vorbereiten
-RUN mkdir -p /home/appuser/.cache/piper /voices \
-    && chown -R appuser:appuser /home/appuser /voices
-
-# Entrypoint-Wrapper, der die Voice-Auswahl aus der Env-Variable übernimmt
-COPY --chown=appuser:appuser docker/entrypoint.sh /app/entrypoint.sh
-RUN chmod +x /app/entrypoint.sh
+RUN chmod +x /app/entrypoint.sh /app/manage_voices.py \
+    && python3 -m pip install --no-cache-dir "piper-tts[http]==${PIPER_TTS_VERSION}" \
+    && python3 -m pip install --no-cache-dir "numpy<2" \
+    && if [ "${PIPER_ENABLE_GPU_RUNTIME}" = "1" ]; then \
+        python3 -m pip uninstall -y onnxruntime \
+        && python3 -m pip install --no-cache-dir "onnxruntime-gpu==${ONNXRUNTIME_GPU_VERSION}"; \
+    fi \
+    && mkdir -p /home/appuser/.cache/piper /voices \
+    && chown -R appuser:appuser /home/appuser /voices /app
 
 USER appuser
 
 ENV PIPER_VOICE=de_DE-thorsten-medium \
     PIPER_PORT=5000 \
     PIPER_HOST=0.0.0.0 \
-    PIPER_DATA_DIR=/voices
+    PIPER_DATA_DIR=/voices \
+    PIPER_REQUIRED_VOICES_MANIFEST=/app/required-voices.txt \
+    PIPER_STRICT_LOCAL_ONLY=true \
+    PIPER_VERIFY_ALL_VOICES=true \
+    PIPER_USE_CUDA=auto
 
 EXPOSE 5000
 
-CMD ["/app/entrypoint.sh"]
+ENTRYPOINT ["/usr/bin/tini", "--", "/app/entrypoint.sh"]

@@ -2,3 +2,9 @@
 !VERSION
 !src/cpp/
 !CMakeLists.txt
+!docker/entrypoint.sh
+!docker/piper-downloader/Dockerfile
+!docker/required-voices.txt
+!Dockerfile
+!Dockerfile.cppbuild
+!script/manage_voices.py
