@@ -82,28 +82,24 @@ RUN chmod +x /app/entrypoint.sh /app/manage_voices.py \
 # das Image. Nach diesem Step ist /opt/baked-voices das einzige Voice-
 # Verzeichnis, aus dem der Service zur Laufzeit liest.
 #
-# BuildKit cache mount: erneute Builds nutzen die bereits heruntergeladenen
-# Voices aus dem persistenten Cache wieder, sparen Bandbreite + HF-Rate-
-# Limits.
-RUN --mount=type=cache,target=/var/cache/piper-voices,id=piper-voices,sharing=locked \
-    /bin/bash -c 'set -euo pipefail; \
+# Voice-Bake direkt in /opt/baked-voices (kein BuildKit-Cache, damit das Image
+# nur die aktuellen Voices enthält und nicht Cache-Rückstände anderer Builds).
+RUN /bin/bash -c 'set -euo pipefail; \
         case "${BAKED_VOICES}" in \
             all|ALL|"*") \
                 echo "[piper-build] baking ALL voices from required-voices.txt"; \
-                python3 /app/manage_voices.py seed --data-dir /var/cache/piper-voices; \
+                python3 /app/manage_voices.py seed --data-dir /opt/baked-voices; \
                 ;; \
             "") \
-                echo "[piper-build] WARNING: BAKED_VOICES is empty — no voices baked"; \
+                echo "[piper-build] WARNING: BAKED_VOICES is empty - no voices baked"; \
                 ;; \
             *) \
                 echo "[piper-build] baking voices: ${BAKED_VOICES}"; \
                 ARGS=""; \
                 for v in ${BAKED_VOICES}; do ARGS="${ARGS} --voice ${v}"; done; \
-                python3 /app/manage_voices.py seed --data-dir /var/cache/piper-voices ${ARGS}; \
+                python3 /app/manage_voices.py seed --data-dir /opt/baked-voices ${ARGS}; \
                 ;; \
         esac; \
-        echo "[piper-build] copying voices from cache to /opt/baked-voices"; \
-        cp -a /var/cache/piper-voices/. /opt/baked-voices/; \
         du -sh /opt/baked-voices'
 
 RUN chown -R appuser:appuser /home/appuser /app /opt/baked-voices
