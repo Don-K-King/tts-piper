@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 from typing import Any
 from urllib.parse import quote
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
 
 
 DEFAULT_CATALOG_URL = (
@@ -19,6 +19,23 @@ DEFAULT_CATALOG_URL = (
 )
 DEFAULT_MANIFEST = Path("/app/required-voices.txt")
 SKIP_FILES = {"MODEL_CARD"}
+
+
+def _hf_token() -> str:
+    return os.environ.get("HF_TOKEN", "").strip()
+
+
+def _open_url(url: str):
+    """Open a URL, adding a Hugging Face bearer token when HF_TOKEN is set.
+
+    With an empty/unset HF_TOKEN no header is added, so the request stays a
+    byte-identical anonymous request (no spurious 401 against public voices).
+    """
+    request = Request(url)
+    token = _hf_token()
+    if token:
+        request.add_header("Authorization", f"Bearer {token}")
+    return urlopen(request)
 
 
 def parse_args() -> argparse.Namespace:
@@ -105,7 +122,7 @@ def load_manifest(path: Path) -> list[str]:
 
 
 def load_catalog(catalog_url: str) -> dict[str, Any]:
-    with urlopen(catalog_url) as response:
+    with _open_url(catalog_url) as response:
         return json.load(response)
 
 
@@ -141,7 +158,7 @@ def needs_download(path: Path, file_info: dict[str, Any], force_redownload: bool
 
 def download_file(url: str, target: Path) -> None:
     target.parent.mkdir(parents=True, exist_ok=True)
-    with urlopen(url) as response, target.open("wb") as handle:
+    with _open_url(url) as response, target.open("wb") as handle:
         while True:
             chunk = response.read(1024 * 1024)
             if not chunk:
