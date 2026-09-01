@@ -2,7 +2,7 @@
 # ============================================================================
 # client-piper-gpu
 # ----------------------------------------------------------------------------
-# GPU-Variante: CUDA 12.8.1 + cuDNN + onnxruntime-gpu 1.20.1. Unterstützt
+# GPU-Variante: CUDA 12.8.1 + cuDNN 9 + onnxruntime-gpu 1.23.2. Unterstützt
 # alle modernen NVIDIA-Generationen (Turing/Ampere/Hopper/Blackwell — RTX
 # PRO 6000 inklusive).
 #
@@ -14,9 +14,18 @@ FROM nvidia/cuda:12.8.1-cudnn-runtime-ubuntu22.04
 
 ARG PIPER_ENABLE_GPU_RUNTIME=1
 ARG PIPER_TTS_VERSION=1.3.0
-# onnxruntime-gpu 1.20.x adds CUDA 12.8 support and works with Blackwell.
-# Older 1.18.x was tied to CUDA 11.8.
-ARG ONNXRUNTIME_GPU_VERSION=1.20.1
+# Three bounds fix this pin, all load-bearing:
+#   lower - the vendor CUDA-12.8 line starts at 1.21.x; 1.20.x is an
+#           unspecified 12.x build. No release of either line ships sm_120
+#           cubins, so Blackwell (RTX PRO 6000) is reached by driver JIT from
+#           the newest embedded PTX - and 1.23.2 carries sm_90 PTX for 192
+#           kernels where 1.20.2 carries it for 8.
+#   upper - the base image is Ubuntu 22.04 with Python 3.10: 1.23.2 is the
+#           last release carrying a cp310 wheel, and from 1.27 the PyPI
+#           default build targets CUDA 13, not the 12.8 of this image.
+#   name  - the CPU package onnxruntime has a 1.20.1, onnxruntime-gpu never
+#           had one. Never carry a version number across the two packages.
+ARG ONNXRUNTIME_GPU_VERSION=1.23.2
 
 # ----------------------------------------------------------------------------
 # BAKED_VOICES — welche Voices beim `docker build` ins Image gezogen werden.
