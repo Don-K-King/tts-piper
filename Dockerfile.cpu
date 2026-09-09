@@ -82,6 +82,17 @@ RUN chown -R appuser:appuser /home/appuser /app /opt/baked-voices
 
 USER appuser
 
+# Executed AS the account declared above, and that is the whole point: BuildKit
+# has to resolve that name against THIS image's /etc/passwd before it can run
+# anything, which is the identical lookup the runtime performs when the
+# container starts. An image that reaches the registry without the entry
+# therefore fails HERE, in the build, instead of at its first
+# deployment. Measured 2026-09-07: a pushed image declared `USER appuser` over
+# a passwd file that carried no such line, and every `docker compose up` died
+# with "unable to find user appuser: no matching entries in passwd file" while
+# this recipe looked - and was - completely intact.
+RUN id -u
+
 ENV PIPER_VOICE=de_DE-thorsten-high \
     PIPER_PORT=5000 \
     PIPER_HOST=0.0.0.0 \
