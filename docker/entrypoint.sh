@@ -64,7 +64,7 @@ fi
 echo "[piper-entrypoint] starting voice='${VOICE}' port=${PORT} data_dir=${DATA_DIR} cuda='${CUDA_FLAG:---cpu}' providers='${AVAILABLE_PROVIDERS}'"
 
 cmd=(
-    python3 -m piper.http_server
+    python3 /app/client_piper_server.py
     --model "${VOICE}"
     --host "${HOST}"
     --port "${PORT}"

@@ -3,6 +3,7 @@
 !src/cpp/
 !CMakeLists.txt
 !docker/entrypoint.sh
+!docker/client_piper_server.py
 !docker/piper-downloader/Dockerfile
 !docker/required-voices.txt
 !Dockerfile

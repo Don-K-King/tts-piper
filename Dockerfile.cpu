@@ -13,6 +13,7 @@
 FROM python:3.11-slim
 
 ARG PIPER_TTS_VERSION=1.3.0
+ARG PROMETHEUS_CLIENT_VERSION=0.26.0
 
 # ----------------------------------------------------------------------------
 # BAKED_VOICES — siehe Dockerfile.gpu für ausführliche Doku.
@@ -50,6 +51,7 @@ COPY script/manage_voices.py /app/manage_voices.py
 RUN chmod +x /app/entrypoint.sh /app/manage_voices.py \
     && python3 -m pip install --no-cache-dir "piper-tts[http]==${PIPER_TTS_VERSION}" \
     && python3 -m pip install --no-cache-dir "numpy<2" \
+    && python3 -m pip install --no-cache-dir "prometheus-client==${PROMETHEUS_CLIENT_VERSION}" \
     && mkdir -p /home/appuser/.cache/piper /opt/baked-voices
 
 # Voice-Bake direkt in /opt/baked-voices (kein BuildKit-Cache, damit das Image
@@ -79,6 +81,11 @@ RUN --mount=type=secret,id=hf_token,required=false /bin/bash -c 'set -euo pipefa
         du -sh /opt/baked-voices'
 
 RUN chown -R appuser:appuser /home/appuser /app /opt/baked-voices
+
+# After the voice bake on purpose: a change to the start module must not re-download the
+# voices. The check fails the build when a piper-tts bump removed what the module hooks into.
+COPY docker/client_piper_server.py /app/client_piper_server.py
+RUN python3 -c "import sys, client_piper_server as m; sys.exit(m.package_shape_problem())"
 
 USER appuser
 
