@@ -475,7 +475,8 @@ def parse_cap(raw):
         return None
     if isinstance(raw, int):
         value = raw
-    elif isinstance(raw, str) and raw.strip().isdigit():
+    elif isinstance(raw, str) and raw.strip().isascii() and raw.strip().isdigit():
+        # isascii: str.isdigit() accepts "\u00b2", which int() rejects.
         value = int(raw.strip())
     else:
         return None

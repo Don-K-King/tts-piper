@@ -428,7 +428,7 @@ def test_cap_from_env():
     assert server.cap_from_env({}) == 5
     assert server.cap_from_env({"PIPER_MAX_LOADED_VOICES": "8"}) == 8
     assert server.cap_from_env({"PIPER_MAX_LOADED_VOICES": " 1 "}) == 1
-    for bad in ("0", "-2", "many", "2.5"):
+    for bad in ("0", "-2", "many", "2.5", "\u00b2"):
         assert server.cap_from_env({"PIPER_MAX_LOADED_VOICES": bad}) == 5
 
 
