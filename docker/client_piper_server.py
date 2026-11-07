@@ -6,10 +6,19 @@ here unchanged on the same argv, with only the Flask class it instantiates swapp
 run() hands the finished app back; this module instruments that app and serves it with exactly
 the arguments main() passed. Family names, types and HELP texts are the contract the client
 metrics sampler reads (the caller's contract fixture).
+
+The package keeps every voice it ever loaded in main()'s local dict `loaded_voices`, one CUDA
+onnxruntime session each, forever (measured 2026-11-07: 49 voices filled a 32 GB card). The
+closure cell holding that dict is swapped for a VoiceCache that keeps at most
+PIPER_MAX_LOADED_VOICES (default 5) voices, evicts the least recently used, never the startup
+voice, and is resized at runtime through GET/PUT /config/max-loaded-voices (internal network only).
 """
 
+import collections
 import functools
+import gc
 import io
+import os
 import logging
 import sys
 import threading
@@ -19,6 +28,7 @@ from pathlib import Path
 
 import flask
 import piper.http_server as piper_http_server
+import piper.voice as piper_voice
 from piper import PiperVoice
 from prometheus_client import (
     CollectorRegistry,
@@ -37,6 +47,15 @@ _LOGGER = logging.getLogger("client_piper_server")
 SYNTH_ENDPOINT = "app_synthesize"
 METRICS_PATH = "/metrics"
 METRICS_ENDPOINT = "client_metrics"
+CONFIG_PATH = "/config/max-loaded-voices"
+CONFIG_ENDPOINT = "client_max_loaded_voices"
+MAX_VOICES_ENV = "PIPER_MAX_LOADED_VOICES"
+DEFAULT_MAX_VOICES = 5
+# Names of piper.http_server.main()'s closure cells this module reads or replaces.
+VOICES_CELL = "loaded_voices"
+DEFAULT_VOICE_CELL = "default_model_id"
+# Without it the CUDA EP arena grows in powers of two; a voice of ~60 MB then reserves far more.
+CUDA_ARENA_OPTIONS = {"arena_extend_strategy": "kSameAsRequested"}
 CGROUP_ROOT = "/sys/fs/cgroup"
 # Tops out at 30 s, the time the caller allows one Piper segment.
 REQUEST_BUCKETS = (0.1, 0.25, 0.5, 1.0, 2.5, 5.0, 10.0, 30.0)
@@ -265,6 +284,8 @@ class PiperMetrics:
         self.startup_delta_bytes = None
         registry.register(_CgroupCollector(cgroup_root))
         registry.register(_GpuCollector(self))
+        self.voice_cache = _VoiceCacheCollector()
+        registry.register(self.voice_cache)
 
     def set_startup_delta(self, before, after):
         """Keep after - before; None (family absent) when either side or the sign is not trustworthy."""
@@ -390,12 +411,214 @@ def _timed_view(view, metrics):
     return timed
 
 
+class VoiceCache(collections.OrderedDict):
+    """Drop-in for the package's loaded_voices dict: LRU over at most `cap` voices.
+
+    The package only calls get() and item assignment on it; both run under one lock. The
+    pinned voice (the startup voice) is never evicted and counts toward the cap. An evicted
+    voice still synthesizing for another request lives until that request drops it.
+    """
+
+    def __init__(self, initial, pinned, cap, on_change=None):
+        super().__init__()
+        self._lock = threading.RLock()
+        self.pinned = pinned
+        self.cap = cap
+        self.evictions = 0
+        self._on_change = on_change
+        for key, value in dict(initial).items():
+            super().__setitem__(key, value)
+        self._evict()
+
+    def get(self, key, default=None):
+        with self._lock:
+            if key in self:
+                self.move_to_end(key)
+                return super().__getitem__(key)
+            return default
+
+    def __setitem__(self, key, value):
+        with self._lock:
+            super().__setitem__(key, value)
+            self.move_to_end(key)
+            self._evict()
+
+    def set_cap(self, cap):
+        with self._lock:
+            self.cap = cap
+            self._evict()
+
+    def _evict(self):
+        evicted = []
+        while len(self) > self.cap:
+            # Least recent first; at cap 1 the voice just stored goes too - the request that
+            # loaded it still holds it, the next one reloads it.
+            victim = next((k for k in self.keys() if k != self.pinned), None)
+            if victim is None:
+                break
+            evicted.append((victim, super().pop(victim)))
+        if not evicted:
+            return
+        self.evictions += len(evicted)
+        names = [name for name, _ in evicted]
+        del evicted
+        # The InferenceSession owns its CUDA arena; dropping the last reference releases it.
+        gc.collect()
+        _LOGGER.info("evicted voices %s (cap %d, loaded %d)", names, self.cap, len(self))
+        if self._on_change is not None:
+            self._on_change()
+
+
+def parse_cap(raw):
+    """A cap of at least 1 from an int or decimal string, else None. bool is no number."""
+    if isinstance(raw, bool):
+        return None
+    if isinstance(raw, int):
+        value = raw
+    elif isinstance(raw, str) and raw.strip().isascii() and raw.strip().isdigit():
+        # isascii: str.isdigit() accepts "\u00b2", which int() rejects.
+        value = int(raw.strip())
+    else:
+        return None
+    return value if value >= 1 else None
+
+
+def cap_from_env(environ=None):
+    raw = (os.environ if environ is None else environ).get(MAX_VOICES_ENV)
+    if raw is None or raw == "":
+        return DEFAULT_MAX_VOICES
+    cap = parse_cap(raw)
+    if cap is None:
+        _LOGGER.warning(
+            "%s=%r is not an integer >= 1; using %d", MAX_VOICES_ENV, raw, DEFAULT_MAX_VOICES
+        )
+        return DEFAULT_MAX_VOICES
+    return cap
+
+
+class _OnnxruntimeWithArenaOptions:
+    """Stands in for the onnxruntime module inside piper.voice: every CUDA provider entry
+    PiperVoice.load() builds gets CUDA_ARENA_OPTIONS added; all else is onnxruntime itself."""
+
+    client_arena = True
+
+    def __init__(self, ort):
+        self._ort = ort
+
+    def __getattr__(self, name):
+        return getattr(self._ort, name)
+
+    def InferenceSession(self, *args, providers=None, **kwargs):  # noqa: N802 - mirrors ORT
+        if providers is not None:
+            providers = [_with_arena_options(p) for p in providers]
+            kwargs["providers"] = providers
+        return self._ort.InferenceSession(*args, **kwargs)
+
+
+def _with_arena_options(provider):
+    if provider == "CUDAExecutionProvider":
+        return (provider, dict(CUDA_ARENA_OPTIONS))
+    if isinstance(provider, tuple) and provider and provider[0] == "CUDAExecutionProvider":
+        name, options = provider[0], dict(provider[1] if len(provider) > 1 else {})
+        for key, value in CUDA_ARENA_OPTIONS.items():
+            options.setdefault(key, value)
+        return (name, options)
+    return provider
+
+
+def _install_arena_options():
+    if not getattr(piper_voice.onnxruntime, "client_arena", False):
+        piper_voice.onnxruntime = _OnnxruntimeWithArenaOptions(piper_voice.onnxruntime)
+
+
+def _closure_cells(view):
+    code = getattr(view, "__code__", None)
+    cells = getattr(view, "__closure__", None) or ()
+    if code is None:
+        return {}
+    return dict(zip(code.co_freevars, cells))
+
+
+def install_voice_cache(app, cap):
+    """Replace the synthesis view's loaded_voices with a VoiceCache; return the cache."""
+    view = app.view_functions.get(SYNTH_ENDPOINT)
+    cells = _closure_cells(getattr(view, "__wrapped__", view))
+    if VOICES_CELL not in cells or DEFAULT_VOICE_CELL not in cells:
+        raise RuntimeError(
+            f"{SYNTH_ENDPOINT} no longer closes over {VOICES_CELL!r} and {DEFAULT_VOICE_CELL!r}"
+        )
+    cache = VoiceCache(
+        cells[VOICES_CELL].cell_contents, cells[DEFAULT_VOICE_CELL].cell_contents, cap
+    )
+    cells[VOICES_CELL].cell_contents = cache
+    return cache
+
+
+def add_config_route(app, cache):
+    """GET/PUT /config/max-loaded-voices. No auth: the service listens on the internal network."""
+
+    def state():
+        return {
+            "max_loaded_voices": cache.cap,
+            "loaded_voices": len(cache),
+            "pinned_voice": cache.pinned,
+            "evictions": cache.evictions,
+        }
+
+    def config_view():
+        if flask.request.method == "PUT":
+            body = flask.request.get_json(silent=True, force=True)
+            raw = body.get("max_loaded_voices") if isinstance(body, dict) else None
+            cap = parse_cap(raw)
+            if cap is None:
+                return flask.jsonify(
+                    {"error": "max_loaded_voices must be an integer >= 1"}
+                ), 400
+            if cap != cache.cap:
+                _LOGGER.info("max loaded voices %d -> %d", cache.cap, cap)
+            cache.set_cap(cap)
+        return flask.jsonify(state())
+
+    app.add_url_rule(CONFIG_PATH, CONFIG_ENDPOINT, config_view, methods=["GET", "PUT"])
+
+
+class _VoiceCacheCollector:
+    """Cap, loaded count and evictions of the voice cache; absent until a cache is attached."""
+
+    def __init__(self):
+        self.cache = None
+
+    def collect(self):
+        cache = self.cache
+        if cache is None:
+            return
+        yield GaugeMetricFamily(
+            "piper_loaded_voices", "Voices held loaded (one onnxruntime session each).",
+            value=len(cache),
+        )
+        yield GaugeMetricFamily(
+            "piper_max_loaded_voices", "Cap on voices held loaded; the startup voice counts.",
+            value=cache.cap,
+        )
+        yield CounterMetricFamily(
+            "piper_voice_evictions", "Voices dropped by the cap since start.",
+            value=cache.evictions,
+        )
+
+
 def package_shape_problem():
     """None while piper.http_server has the shape this module hooks into, else what changed."""
     if getattr(piper_http_server, "Flask", None) is not flask.Flask:
         return "piper.http_server no longer names flask.Flask as Flask"
     if not callable(getattr(piper_http_server, "main", None)):
         return "piper.http_server has no main()"
+    cellvars = getattr(piper_http_server.main, "__code__", None)
+    cellvars = getattr(cellvars, "co_cellvars", ())
+    for name in (VOICES_CELL, DEFAULT_VOICE_CELL):
+        if name not in cellvars:
+            return f"piper.http_server.main() no longer keeps {name!r} in a closure cell"
+    if not hasattr(getattr(piper_voice, "onnxruntime", None), "InferenceSession"):
+        return "piper.voice no longer creates sessions through its onnxruntime module"
     return None
 
 
@@ -425,11 +648,15 @@ def capture_package_app(argv=None):
     return captured[0]
 
 
-def instrument(app, metrics):
-    """Time the package's synthesis view and add GET /metrics; every other route stays as it is."""
+def instrument(app, metrics, cap=DEFAULT_MAX_VOICES):
+    """Cap the package's voice dict, time its synthesis view, add GET /metrics and the config
+    route; every other route stays as it is."""
     view = app.view_functions.get(SYNTH_ENDPOINT)
     if view is None:
         raise RuntimeError(f"piper.http_server app has no endpoint {SYNTH_ENDPOINT!r}")
+    cache = install_voice_cache(app, cap)
+    metrics.voice_cache.cache = cache
+    add_config_route(app, cache)
     _install_synthesis_timer()
     app.view_functions[SYNTH_ENDPOINT] = _timed_view(view, metrics)
 
@@ -451,6 +678,7 @@ def main():
         piper_http_server.main()
         return
 
+    _install_arena_options()
     nvml, nvml_problem = GpuReader.load()
     metrics = PiperMetrics(nvml=nvml)
     before = metrics.gpu.memory_used_total()
@@ -462,12 +690,15 @@ def main():
     if nvml_problem is not None:
         _LOGGER.info("NVML unavailable, GPU families stay absent: %s", nvml_problem)
     try:
-        instrument(app, metrics)
+        instrument(app, metrics, cap_from_env())
     except RuntimeError as exc:
         _LOGGER.error("metrics disabled, serving piper unchanged: %s", exc)
     else:
         logging.getLogger("werkzeug").addFilter(not_a_metrics_scrape)
-        _LOGGER.info("GET %s enabled", METRICS_PATH)
+        _LOGGER.info(
+            "GET %s and %s enabled, max loaded voices %d",
+            METRICS_PATH, CONFIG_PATH, metrics.voice_cache.cache.cap,
+        )
     flask.Flask.run(app, *run_args, **run_kwargs)
 
 

@@ -276,7 +276,12 @@ def test_original_routes_unchanged(voice_state, cgroup_root):
     wrapped, _ = _instrumented(voice_state, cgroup_root)
 
     metrics_rule = ("/metrics", ("GET", "HEAD", "OPTIONS"), "client_metrics")
-    assert _rules(wrapped) - _rules(plain) == {metrics_rule}
+    config_rule = (
+        "/config/max-loaded-voices",
+        ("GET", "HEAD", "OPTIONS", "PUT"),
+        "client_max_loaded_voices",
+    )
+    assert _rules(wrapped) - _rules(plain) == {metrics_rule, config_rule}
     assert _rules(plain) <= _rules(wrapped)
     assert {rule for rule, _, _ in _rules(plain)} >= {"/", "/voices", "/all-voices", "/download"}
 
@@ -332,3 +337,142 @@ def test_names_match_backend_contract(voice_state, cgroup_root):
     client = {name for name in served if name.startswith("client_")}
     assert required <= client
     assert not client & nvml_only
+
+
+def _add_voices(voice_state, *names):
+    for name in names:
+        (voice_state["dir"] / f"{name}.onnx").write_bytes(b"")
+        (voice_state["dir"] / f"{name}.onnx.json").write_text(
+            json.dumps(VOICE_CONFIG), encoding="utf-8"
+        )
+
+
+def _say(client, voice):
+    return client.post("/", data=json.dumps({"text": "hallo", "voice": voice})).status_code
+
+
+def test_voice_cache_caps_lru_and_pins_startup_voice(voice_state, cgroup_root):
+    _add_voices(voice_state, "a", "b", "c", "d")
+    loads = []
+    voice_state["on_load"] = lambda: loads.append(1)
+    metrics = server.PiperMetrics(cgroup_root=cgroup_root)
+    app, _, _ = server.capture_package_app(_argv(voice_state))
+    server.instrument(app, metrics, cap=3)
+    cache = metrics.voice_cache.cache
+    client = app.test_client()
+    loads.clear()
+
+    for voice in ("a", "b"):
+        assert _say(client, voice) == 200
+    assert list(cache) == [VOICE, "a", "b"]
+    assert _say(client, "a") == 200  # a is now the most recent
+    assert _say(client, "c") == 200  # evicts b, the least recent; the startup voice stays
+    assert list(cache) == [VOICE, "a", "c"]
+    assert cache.evictions == 1 and len(loads) == 3
+    assert _say(client, "b") == 200  # reloaded, evicts a
+    assert list(cache) == [VOICE, "c", "b"] and len(loads) == 4
+
+    values = _sample_values(client.get("/metrics").get_data(as_text=True))
+    assert values[("piper_loaded_voices", ())] == 3
+    assert values[("piper_max_loaded_voices", ())] == 3
+    assert values[("piper_voice_evictions_total", ())] == 2
+
+
+def test_eviction_drops_the_session(voice_state, cgroup_root):
+    import weakref
+
+    _add_voices(voice_state, "a", "b")
+    metrics = server.PiperMetrics(cgroup_root=cgroup_root)
+    app, _, _ = server.capture_package_app(_argv(voice_state))
+    server.instrument(app, metrics, cap=2)
+    client = app.test_client()
+    assert _say(client, "a") == 200
+    session = weakref.ref(metrics.voice_cache.cache.get("a").session)
+    assert _say(client, "b") == 200
+    assert "a" not in metrics.voice_cache.cache
+    assert session() is None, "an evicted voice must leave no reference to its session"
+
+
+def test_config_route_reads_and_resizes(voice_state, cgroup_root):
+    _add_voices(voice_state, "a", "b", "c")
+    metrics = server.PiperMetrics(cgroup_root=cgroup_root)
+    app, _, _ = server.capture_package_app(_argv(voice_state))
+    server.instrument(app, metrics, cap=5)
+    client = app.test_client()
+    for voice in ("a", "b", "c"):
+        assert _say(client, voice) == 200
+
+    got = client.get("/config/max-loaded-voices").get_json()
+    assert got == {
+        "max_loaded_voices": 5, "loaded_voices": 4, "pinned_voice": VOICE, "evictions": 0
+    }
+    # Shrinking evicts at once, least recent first, the startup voice never.
+    put = client.put("/config/max-loaded-voices", json={"max_loaded_voices": 2})
+    assert put.status_code == 200
+    assert put.get_json()["loaded_voices"] == 2
+    assert list(metrics.voice_cache.cache) == [VOICE, "c"]
+    # Cap 1 keeps only the pinned voice; another voice is loaded, served, then dropped.
+    assert client.put("/config/max-loaded-voices", json={"max_loaded_voices": 1}).status_code == 200
+    assert _say(client, "a") == 200
+    assert list(metrics.voice_cache.cache) == [VOICE]
+    # Idempotent repeat, then a string number.
+    assert client.put("/config/max-loaded-voices", json={"max_loaded_voices": "1"}).status_code == 200
+    for bad in (0, -1, "x", True, 2.5, None):
+        response = client.put("/config/max-loaded-voices", json={"max_loaded_voices": bad})
+        assert response.status_code == 400, bad
+    assert client.put("/config/max-loaded-voices", data="no json").status_code == 400
+    assert metrics.voice_cache.cache.cap == 1
+
+
+def test_cap_from_env():
+    assert server.cap_from_env({}) == 5
+    assert server.cap_from_env({"PIPER_MAX_LOADED_VOICES": "8"}) == 8
+    assert server.cap_from_env({"PIPER_MAX_LOADED_VOICES": " 1 "}) == 1
+    for bad in ("0", "-2", "many", "2.5", "\u00b2"):
+        assert server.cap_from_env({"PIPER_MAX_LOADED_VOICES": bad}) == 5
+
+
+def test_main_reads_cap_from_env(voice_state, monkeypatch):
+    served = []
+    monkeypatch.setattr(flask.Flask, "run", lambda app, *a, **kw: served.append(app))
+    monkeypatch.setattr(server.GpuReader, "load", staticmethod(lambda: (None, "none")))
+    monkeypatch.setattr(server.piper_voice, "onnxruntime", server.piper_voice.onnxruntime)
+    monkeypatch.setenv("PIPER_MAX_LOADED_VOICES", "7")
+    monkeypatch.setattr(sys, "argv", ["x", *_argv(voice_state)])
+    server.main()
+    got = served[0].test_client().get("/config/max-loaded-voices").get_json()
+    assert got["max_loaded_voices"] == 7
+    assert getattr(server.piper_voice.onnxruntime, "client_arena", False)
+
+
+def test_cuda_sessions_get_arena_options():
+    created = []
+    fake_ort = SimpleNamespace(
+        InferenceSession=lambda *a, **kw: created.append(kw) or "session", other=1
+    )
+    shim = server._OnnxruntimeWithArenaOptions(fake_ort)
+    assert shim.other == 1
+    shim.InferenceSession(
+        "m.onnx",
+        providers=[("CUDAExecutionProvider", {"cudnn_conv_algo_search": "HEURISTIC"})],
+    )
+    shim.InferenceSession("m.onnx", providers=["CUDAExecutionProvider"])
+    shim.InferenceSession("m.onnx", providers=["CPUExecutionProvider"])
+    assert created[0]["providers"] == [
+        (
+            "CUDAExecutionProvider",
+            {"cudnn_conv_algo_search": "HEURISTIC", "arena_extend_strategy": "kSameAsRequested"},
+        )
+    ]
+    assert created[1]["providers"] == [
+        ("CUDAExecutionProvider", {"arena_extend_strategy": "kSameAsRequested"})
+    ]
+    assert created[2]["providers"] == ["CPUExecutionProvider"]
+
+
+def test_package_shape_problem_names_a_lost_voice_dict(monkeypatch):
+    def main_without_cache():
+        return None
+
+    monkeypatch.setattr(piper_http_server, "main", main_without_cache)
+    assert "loaded_voices" in server.package_shape_problem()
