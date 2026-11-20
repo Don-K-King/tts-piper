@@ -10,6 +10,9 @@
 # schlanker (~250 MB Base statt ~3 GB CUDA + 50 MB onnxruntime statt ~500 MB
 # onnxruntime-gpu).
 # ============================================================================
+# Placeholder for the artefact-store context (see the voice bake below).
+FROM scratch AS piper-voices
+
 FROM nvidia/cuda:12.8.1-cudnn-runtime-ubuntu22.04
 
 ARG PIPER_ENABLE_GPU_RUNTIME=1
@@ -30,27 +33,15 @@ ARG NVIDIA_ML_PY_VERSION=12.570.86
 ARG ONNXRUNTIME_GPU_VERSION=1.23.2
 
 # ----------------------------------------------------------------------------
-# BAKED_VOICES — welche Voices beim `docker build` ins Image gezogen werden.
-# Diese Voices stecken nach dem Build unter /opt/baked-voices, das Image ist
-# komplett self-contained: kein Volume, kein NFS, kein Voice-Download zur
-# Laufzeit. Der Service liest direkt aus /opt/baked-voices.
+# BAKED_VOICES - which voices the build copies into /opt/baked-voices. The
+# image is self-contained: no volume, no NFS, no voice download at runtime;
+# the service reads /opt/baked-voices only.
 #
-# Drei Modi:
+#   all | ALL | "*"   every voice of docker/required-voices.txt (46 voices,
+#                     about 3.3 GB) - the default for production
+#   "de_DE-thorsten-high en_GB-cori-high"   a space-separated subset
 #
-#   Alle Voices aus required-voices.txt (158 Stück, ~5 GB Image-Wachstum)
-#   --- DEFAULT für Produktion und Air-Gap-Setups ---
-#     docker build --build-arg BAKED_VOICES="all" ...
-#
-#   Einzelne Voices (Space-getrennt) — für schnellen Test:
-#     docker build --build-arg BAKED_VOICES="de_DE-thorsten-high" ...
-#
-# Voice-Downloads werden via BuildKit cache mount cached. Beim ersten Build
-# werden alle Voices von Hugging Face gezogen, bei späteren Builds nutzt
-# BuildKit den lokalen Cache wieder. So wird kein Repo-Speicher benötigt
-# und auch keine HF-Rate-Limits durch wiederholte Downloads erreicht.
-#
-# Cache aufräumen (falls nötig):
-#   docker buildx prune --filter type=exec.cachemount
+# Every voice comes from the piper-voices build context (see the bake step).
 # ----------------------------------------------------------------------------
 ARG BAKED_VOICES="all"
 
@@ -90,38 +81,35 @@ RUN chmod +x /app/entrypoint.sh /app/manage_voices.py \
     fi \
     && mkdir -p /home/appuser/.cache/piper /opt/baked-voices
 
-# Voice-Bake-Schritt: lädt die in BAKED_VOICES gelisteten Voices (oder das
-# komplette Manifest, wenn BAKED_VOICES="all") vom Hugging-Face-Mirror in
-# das Image. Nach diesem Step ist /opt/baked-voices das einzige Voice-
-# Verzeichnis, aus dem der Service zur Laufzeit liest.
-#
-# Voice-Bake direkt in /opt/baked-voices (kein BuildKit-Cache, damit das Image
-# nur die aktuellen Voices enthält und nicht Cache-Rückstände anderer Builds).
-#
-# Optional hf_token BuildKit secret: authenticates Hugging Face voice
-# downloads (avoids rate-limits / gated repos). required=false keeps
-# anonymous builds working; an empty/unset secret stays anonymous. Mounted,
-# never ENV/ARG, so the token never lands in an image layer.
-RUN --mount=type=secret,id=hf_token,required=false /bin/bash -c 'set -euo pipefail; \
-        if [ -s /run/secrets/hf_token ]; then export HF_TOKEN="$(cat /run/secrets/hf_token)"; fi; \
+# Voice bake from the artefact store - no download in the build. The
+# caller's build engine
+# passes the named build context piper-voices: the flat folder of .onnx and
+# .onnx.json files that tools/artifact-store/fetch.py fetched once from
+# rhasspy/piper-voices at a pinned commit and verified by sha256. The empty
+# scratch stage at the top stands in when a build runs without it, so such a
+# build stops here naming the missing file instead of pulling an image.
+# The chown runs in the same layer: a separate chown layer would store every
+# voice twice.
+RUN --mount=type=bind,from=piper-voices,target=/store/voices /bin/bash -c 'set -euo pipefail; \
         case "${BAKED_VOICES}" in \
-            all|ALL|"*") \
-                echo "[piper-build] baking ALL voices from required-voices.txt"; \
-                python3 /app/manage_voices.py seed --data-dir /opt/baked-voices; \
-                ;; \
-            "") \
-                echo "[piper-build] WARNING: BAKED_VOICES is empty - no voices baked"; \
-                ;; \
-            *) \
-                echo "[piper-build] baking voices: ${BAKED_VOICES}"; \
-                ARGS=""; \
-                for v in ${BAKED_VOICES}; do ARGS="${ARGS} --voice ${v}"; done; \
-                python3 /app/manage_voices.py seed --data-dir /opt/baked-voices ${ARGS}; \
-                ;; \
+            all|ALL|"*") VOICES="$(grep -v "^#" /app/required-voices.txt | tr -s "[:space:]" " ")" ;; \
+            "") echo "[piper-build] WARNING: BAKED_VOICES is empty - no voices baked"; VOICES="" ;; \
+            *) VOICES="${BAKED_VOICES}" ;; \
         esac; \
-        du -sh /opt/baked-voices'
+        for v in ${VOICES}; do \
+            for f in "${v}.onnx" "${v}.onnx.json"; do \
+                if [ ! -f "/store/voices/${f}" ]; then \
+                    echo "[piper-build] ERROR: ${f} is not in the piper-voices context - build through the build engine, and pin a new voice in the caller's artefact manifest" >&2; \
+                    exit 1; \
+                fi; \
+                cp "/store/voices/${f}" /opt/baked-voices/; \
+            done; \
+        done; \
+        echo "[piper-build] baked: ${VOICES}"; \
+        du -sh /opt/baked-voices; \
+        chown -R appuser:appuser /opt/baked-voices'
 
-RUN chown -R appuser:appuser /home/appuser /app /opt/baked-voices
+RUN chown -R appuser:appuser /home/appuser /app
 
 # After the voice bake on purpose: a change to the start module must not re-download the
 # voices. The check fails the build when a piper-tts bump removed what the module hooks into.
