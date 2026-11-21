@@ -476,3 +476,32 @@ def test_package_shape_problem_names_a_lost_voice_dict(monkeypatch):
 
     monkeypatch.setattr(piper_http_server, "main", main_without_cache)
     assert "loaded_voices" in server.package_shape_problem()
+
+
+def test_no_route_reaches_the_internet(voice_state, monkeypatch):
+    served = []
+    monkeypatch.setattr(flask.Flask, "run", lambda app, *a, **kw: served.append(app))
+    monkeypatch.setattr(server.GpuReader, "load", staticmethod(lambda: (None, "none")))
+    monkeypatch.setattr(server.piper_voice, "onnxruntime", server.piper_voice.onnxruntime)
+    for name in ("urlopen", "download_voice"):
+        monkeypatch.setattr(piper_http_server, name, getattr(piper_http_server, name))
+    monkeypatch.setattr(sys, "argv", ["x", *_argv(voice_state)])
+    server.main()
+
+    client = served[0].test_client()
+    assert client.get("/all-voices").status_code == 410
+    assert client.post("/download", data=json.dumps({"voice": VOICE})).status_code == 410
+    with pytest.raises(server.InternetDisabled):
+        piper_http_server.urlopen("https://huggingface.co/")
+    with pytest.raises(server.InternetDisabled):
+        piper_http_server.download_voice(VOICE, Path("/nonexistent"))
+
+
+def test_the_unchanged_fallback_still_cannot_download(monkeypatch):
+    for name in ("urlopen", "download_voice"):
+        monkeypatch.setattr(piper_http_server, name, getattr(piper_http_server, name))
+    monkeypatch.setattr(server, "package_shape_problem", lambda: "shape changed")
+    monkeypatch.setattr(piper_http_server, "main", lambda: None)
+    server.main()
+    with pytest.raises(server.InternetDisabled):
+        piper_http_server.urlopen("https://huggingface.co/")

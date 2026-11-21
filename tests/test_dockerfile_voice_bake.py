@@ -64,6 +64,19 @@ def test_the_build_never_downloads_a_voice(dockerfile):
 
 
 @pytest.mark.parametrize("dockerfile", DOCKERFILES, ids=lambda p: p.name)
+def test_the_image_sets_every_offline_and_no_telemetry_switch(dockerfile):
+    text = dockerfile.read_text(encoding="utf-8")
+    for switch in (
+        "HF_HUB_OFFLINE=1",
+        "TRANSFORMERS_OFFLINE=1",
+        "HF_DATASETS_OFFLINE=1",
+        "HF_HUB_DISABLE_TELEMETRY=1",
+        "DO_NOT_TRACK=1",
+    ):
+        assert switch in text, switch
+
+
+@pytest.mark.parametrize("dockerfile", DOCKERFILES, ids=lambda p: p.name)
 def test_all_copies_every_manifest_voice_from_the_store(dockerfile, tmp_path):
     done, baked = _run(dockerfile, tmp_path, "all", ["a_A-x-medium", "b_B-y-high", "c_C-z-medium"], ["a_A-x-medium", "b_B-y-high"])
     assert done.returncode == 0, done.stderr

@@ -12,6 +12,11 @@ onnxruntime session each, forever (measured 2026-11-07: 49 voices filled a 32 GB
 closure cell holding that dict is swapped for a VoiceCache that keeps at most
 PIPER_MAX_LOADED_VOICES (default 5) voices, evicts the least recently used, never the startup
 voice, and is resized at runtime through GET/PUT /config/max-loaded-voices (internal network only).
+
+The service never opens an internet connection: piper.http_server 1.3.0 fetches voices.json
+from huggingface.co on GET /all-voices and downloads a voice on POST /download; synthesis only
+loads .onnx files from --data-dir (read in the 1.3.0 source 2026-11-21). Both routes answer 410
+and the package's urlopen/download_voice are replaced before main() runs, in every start path.
 """
 
 import collections
@@ -606,6 +611,38 @@ class _VoiceCacheCollector:
         )
 
 
+# View function names of the two piper.http_server 1.3.0 routes that reach huggingface.co.
+INTERNET_ENDPOINTS = ("app_all_voices", "app_download")
+
+
+class InternetDisabled(RuntimeError):
+    """Raised by the package's network helpers: the service only uses its baked voices."""
+
+
+def _refuse_internet(*_args, **_kwargs):
+    raise InternetDisabled("this Piper service never downloads; only baked voices are served")
+
+
+def disable_package_internet():
+    """Replace the package's urlopen and download_voice; the routes resolve them at call time."""
+    for name in ("urlopen", "download_voice"):
+        if hasattr(piper_http_server, name):
+            setattr(piper_http_server, name, _refuse_internet)
+
+
+def close_internet_routes(app):
+    """GET /all-voices and POST /download answer 410 instead of calling huggingface.co."""
+
+    def gone():
+        return flask.jsonify(
+            {"error": "this Piper service never downloads; only baked voices are served"}
+        ), 410
+
+    for endpoint in INTERNET_ENDPOINTS:
+        if endpoint in app.view_functions:
+            app.view_functions[endpoint] = gone
+
+
 def package_shape_problem():
     """None while piper.http_server has the shape this module hooks into, else what changed."""
     if getattr(piper_http_server, "Flask", None) is not flask.Flask:
@@ -672,6 +709,7 @@ def not_a_metrics_scrape(record):
 
 
 def main():
+    disable_package_internet()
     problem = package_shape_problem()
     if problem is not None:
         _LOGGER.error("metrics disabled, serving piper unchanged: %s", problem)
@@ -683,6 +721,7 @@ def main():
     metrics = PiperMetrics(nvml=nvml)
     before = metrics.gpu.memory_used_total()
     app, run_args, run_kwargs = capture_package_app()
+    close_internet_routes(app)
     metrics.set_startup_delta(before, metrics.gpu.memory_used_total())
 
     # Logged only now: main() above configured logging, an earlier line would have pre-empted
