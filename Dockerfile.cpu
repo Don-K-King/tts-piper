@@ -10,17 +10,14 @@
 # the GPU variant. Default: every voice of docker/required-voices.txt.
 # ============================================================================
 
-# Placeholder for the artefact-store context (see the voice bake below).
+# Placeholders for the artefact-store contexts (see the package install and
+# the voice bake below).
 FROM scratch AS piper-voices
+FROM scratch AS piper-wheels
 
 FROM python:3.11-slim@sha256:07d4824036af339fa1b6ef769cc99d9c10a141769538b52b3b597c84f7a7b535
 
-ARG PIPER_TTS_VERSION=1.3.0
-ARG PROMETHEUS_CLIENT_VERSION=0.26.0
-# Exact numpy, kept below the 2.x major: 1.26.4 is the last 1.x on PyPI, the
-# same version a "numpy<2" range resolves to, and an exact pin stops a later
-# build from installing any other.
-ARG NUMPY_VERSION=1.26.4
+# The package releases (piper-tts, numpy) live in docker/requirements.in.
 
 # ----------------------------------------------------------------------------
 # BAKED_VOICES — siehe Dockerfile.gpu für ausführliche Doku.
@@ -54,11 +51,17 @@ WORKDIR /app
 COPY docker/entrypoint.sh /app/entrypoint.sh
 COPY docker/required-voices.txt /app/required-voices.txt
 COPY script/manage_voices.py /app/manage_voices.py
+COPY docker/requirements.txt /tmp/requirements.txt
 
-RUN chmod +x /app/entrypoint.sh /app/manage_voices.py \
-    && python3 -m pip install --no-cache-dir "piper-tts[http]==${PIPER_TTS_VERSION}" \
-    && python3 -m pip install --no-cache-dir "numpy==${NUMPY_VERSION}" \
-    && python3 -m pip install --no-cache-dir "prometheus-client==${PROMETHEUS_CLIENT_VERSION}" \
+# Python packages from client's artefact store, never from an index: the
+# context piper-wheels holds one wheel per package of the lock, which client's
+# tools/artifact-store/lock-piper.sh compiles.
+RUN --mount=type=bind,from=piper-wheels,target=/wheels \
+    test -n "$(find /wheels -maxdepth 1 -name '*.whl' -print -quit)" || { \
+        echo "ERROR: build context piper-wheels is empty - build through the build engine (fetch.py contexts <target>)"; \
+        exit 1; }; \
+    chmod +x /app/entrypoint.sh /app/manage_voices.py \
+    && python3 -m pip install --no-cache-dir --no-index --find-links /wheels --require-hashes -r /tmp/requirements.txt \
     && mkdir -p /home/appuser/.cache/piper /opt/baked-voices
 
 # Voice bake from the artefact store - no download in the build. The

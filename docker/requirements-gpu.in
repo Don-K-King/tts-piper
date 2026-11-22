@@ -1,0 +1,17 @@
+# What Dockerfile.gpu adds once the CPU onnxruntime of requirements.txt is
+# uninstalled (both packages ship the same onnxruntime module). Compiled under
+# requirements.txt, so the shared dependencies keep their releases.
+#
+# Three bounds fix the onnxruntime-gpu pin, all load-bearing:
+#   lower - the vendor CUDA-12.8 line starts at 1.21.x; 1.20.x is an
+#           unspecified 12.x build. No release of either line ships sm_120
+#           cubins, so Blackwell (RTX PRO 6000) is reached by driver JIT from
+#           the newest embedded PTX - and 1.23.2 carries sm_90 PTX for 192
+#           kernels where 1.20.2 carries it for 8.
+#   upper - the base image is Ubuntu 22.04 with Python 3.10: 1.23.2 is the
+#           last release carrying a cp310 wheel, and from 1.27 the PyPI
+#           default build targets CUDA 13, not the 12.8 of this image.
+#   name  - the CPU package onnxruntime has a 1.20.1, onnxruntime-gpu never
+#           had one. Never carry a version number across the two packages.
+onnxruntime-gpu==1.23.2
+nvidia-ml-py==12.570.86
