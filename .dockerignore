@@ -6,6 +6,8 @@
 !docker/client_piper_server.py
 !docker/piper-downloader/Dockerfile
 !docker/required-voices.txt
+!docker/requirements.txt
+!docker/requirements-gpu.txt
 !Dockerfile
 !Dockerfile.cppbuild
 !script/manage_voices.py
