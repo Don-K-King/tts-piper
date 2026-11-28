@@ -39,7 +39,10 @@ echo "== export of $(git -C "$ROOT" rev-parse --short=12 HEAD)"
 echo "== test venv (python 3.11, CPU lock from the store)"
 VENV="$(mktemp -d "$TMPROOT/tts-piper-venv.XXXXXXXXXX")"
 export UV_OFFLINE=1 UV_NO_CONFIG=1
-uv venv --quiet --allow-existing --python 3.11 "$VENV"
+PY311="$(uv python find 3.11)" || { echo "python 3.11 missing: uv python install 3.11" >&2; exit 2; }
+# The stdlib venv brings pip through ensurepip without network; fetch.py's
+# pin-wheels cases import pip, and `uv venv --seed` would download it.
+"$PY311" -m venv "$VENV"
 VIRTUAL_ENV="$VENV" uv pip install --quiet --no-index --require-hashes \
   --find-links "$STORE/python/piper-wheels-cp311" -r "$EXPORT/docker/requirements.txt"
 VIRTUAL_ENV="$VENV" uv pip install --quiet -r "$EXPORT/requirements-test.txt" || {

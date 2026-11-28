@@ -54,7 +54,8 @@ def test_the_test_venv_installs_the_cpu_lock_from_the_store_only():
     assert "--no-index" in words and "--require-hashes" in words
     assert words[words.index("--find-links") + 1] == '"$STORE/python/piper-wheels-cp311"'
     assert words[words.index("-r") + 1] == '"$EXPORT/docker/requirements.txt"'
-    assert re.search(r'uv venv [^\n]*--python 3\.11', code)
+    assert re.search(r'PY311="\$\(uv python find 3\.11\)"', code)
+    assert '"$PY311" -m venv "$VENV"' in code
 
 
 def test_a_skipped_test_fails_the_gate():
