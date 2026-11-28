@@ -1,0 +1,59 @@
+{
+  "port": 5000,
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/voices",
+      "status": 200,
+      "note": "JSON object: one entry per baked voice (name -> its .onnx.json config)."
+    },
+    {
+      "method": "POST",
+      "path": "/",
+      "body": {
+        "text": "Test."
+      },
+      "status": 200,
+      "note": "Synthesis with the startup voice PIPER_VOICE; answers audio/wav. Optional body field voice picks another baked voice; empty text answers 500."
+    },
+    {
+      "method": "GET",
+      "path": "/config/max-loaded-voices",
+      "status": 200,
+      "fields": [
+        "max_loaded_voices",
+        "loaded_voices",
+        "pinned_voice",
+        "evictions"
+      ],
+      "note": "Voice cache state; PUT with {\"max_loaded_voices\": n} (n >= 1) resizes it, anything else answers 400."
+    },
+    {
+      "method": "GET",
+      "path": "/all-voices",
+      "status": 410,
+      "fields": [
+        "error"
+      ],
+      "note": "Closed: the package would fetch the voice catalogue from the internet."
+    },
+    {
+      "method": "POST",
+      "path": "/download",
+      "body": {
+        "voice": "de_DE-thorsten-high"
+      },
+      "status": 410,
+      "fields": [
+        "error"
+      ],
+      "note": "Closed: the service never downloads a voice."
+    },
+    {
+      "method": "GET",
+      "path": "/metrics",
+      "status": 200,
+      "note": "Prometheus text; the families are listed in metrics.txt."
+    }
+  ]
+}

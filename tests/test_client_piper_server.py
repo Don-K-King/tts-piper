@@ -3,36 +3,29 @@
 Only the voice is stubbed: PiperVoice.load returns a real PiperVoice whose onnxruntime session is
 a fake that yields 0.5 s of silence per sentence, so the package's own view, phonemizer (text
 phonemes, no espeak) and WAV writer run unchanged. No network, no GPU, no model download.
+The host python carries no piper package: tools/check.sh runs this in a venv of the CPU lock.
 """
 
 import importlib.util
 import io
 import json
 import logging
-import os
 import sys
 import wave
 from pathlib import Path
 from types import SimpleNamespace
 
+import flask
+import numpy as np
+import piper.http_server as piper_http_server
 import pytest
-
-piper_http_server = pytest.importorskip("piper.http_server")
-
-import flask  # noqa: E402
-import numpy as np  # noqa: E402
-from piper import PiperVoice  # noqa: E402
-from piper.config import PiperConfig  # noqa: E402
-from prometheus_client.parser import text_string_to_metric_families  # noqa: E402
+from piper import PiperVoice
+from piper.config import PiperConfig
+from prometheus_client.parser import text_string_to_metric_families
 
 WRAPPER_PATH = Path(__file__).resolve().parents[1] / "docker" / "client_piper_server.py"
-# The contract lives in the client repository; another checkout points here via the variable.
-CONTRACT_FIXTURE = Path(
-    os.environ.get(
-        "CLIENT_PIPER_METRICS_FIXTURE",
-        "/path/to/piper_metrics.txt",
-    )
-)
+# The metrics contract of this service; a missing file fails the contract case, never skips it.
+CONTRACT_FIXTURE = Path(__file__).resolve().parents[1] / "contract" / "metrics.txt"
 
 VOICE = "client-test-voice"
 SAMPLE_RATE = 16000
@@ -312,8 +305,6 @@ def _contract():
 
 
 def test_names_match_backend_contract(voice_state, cgroup_root):
-    if not CONTRACT_FIXTURE.is_file():
-        pytest.skip(f"no contract fixture at {CONTRACT_FIXTURE}; set CLIENT_PIPER_METRICS_FIXTURE")
     contract = _contract()
     required = {name for name, (_, cls) in contract.items() if cls == "required"}
     nvml_only = {name for name, (_, cls) in contract.items() if cls == "nvml"}

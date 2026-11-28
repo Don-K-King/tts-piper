@@ -1,0 +1,6 @@
+{
+  "path": "/voices",
+  "fields": [],
+  "metrics_path": "/metrics",
+  "note": "The route the compose healthcheck reads; answers 200 as soon as the server runs."
+}
