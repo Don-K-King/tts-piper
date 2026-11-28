@@ -1,0 +1,819 @@
+{
+  "schema_version": 1,
+  "items": [
+    {
+      "name": "piper-voices",
+      "source": "https://huggingface.co/rhasspy/piper-voices",
+      "revision": "e9c8a39444359388adaa94255becb37a5a2b8e51",
+      "layout": "plain",
+      "dir": "piper/rhasspy-piper-voices-e9c8a3944435",
+      "build_contexts": {
+        "piper-gpu": [
+          "piper-voices"
+        ],
+        "piper-cpu": [
+          "piper-voices"
+        ]
+      },
+      "files": [
+        {
+          "path": "ar_JO-kareem-medium.onnx",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/e9c8a39444359388adaa94255becb37a5a2b8e51/ar/ar_JO/kareem/medium/ar_JO-kareem-medium.onnx",
+          "sha256": "9e95cab07b679da603bba17c4dec7ab3111320571964ee95c0379603c086491e",
+          "size": 63201294
+        },
+        {
+          "path": "ar_JO-kareem-medium.onnx.json",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/e9c8a39444359388adaa94255becb37a5a2b8e51/ar/ar_JO/kareem/medium/ar_JO-kareem-medium.onnx.json",
+          "sha256": "ea6d9b9d9076dbdb6bf5c98c6a141ef154959d2359709b37855727964e7d6c4d",
+          "size": 5024
+        },
+        {
+          "path": "bg_BG-dimitar-medium.onnx",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/e9c8a39444359388adaa94255becb37a5a2b8e51/bg/bg_BG/dimitar/medium/bg_BG-dimitar-medium.onnx",
+          "sha256": "2305bc55def71c799fbfc866d15415f57a3465097b7bf9be41a14a26574ad6f3",
+          "size": 63221984
+        },
+        {
+          "path": "bg_BG-dimitar-medium.onnx.json",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/e9c8a39444359388adaa94255becb37a5a2b8e51/bg/bg_BG/dimitar/medium/bg_BG-dimitar-medium.onnx.json",
+          "sha256": "5e604812cfc68864643ae2b76bdfaea24142afb21f1830f099f2362a3280d514",
+          "size": 6107
+        },
+        {
+          "path": "ca_ES-upc_ona-medium.onnx",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/e9c8a39444359388adaa94255becb37a5a2b8e51/ca/ca_ES/upc_ona/medium/ca_ES-upc_ona-medium.onnx",
+          "sha256": "fdb652db8c11a4475527346cf3241cb064d1ba393cf370f3f2ec09a872d118fd",
+          "size": 63201294
+        },
+        {
+          "path": "ca_ES-upc_ona-medium.onnx.json",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/e9c8a39444359388adaa94255becb37a5a2b8e51/ca/ca_ES/upc_ona/medium/ca_ES-upc_ona-medium.onnx.json",
+          "sha256": "7f76acc9c06f4eda9e6aef2997b75782d97855aab48d4b401eb956a6e655eddc",
+          "size": 4875
+        },
+        {
+          "path": "cs_CZ-jirka-medium.onnx",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/e9c8a39444359388adaa94255becb37a5a2b8e51/cs/cs_CZ/jirka/medium/cs_CZ-jirka-medium.onnx",
+          "sha256": "9bc0b76bb8f26e1d542bf7ed2ce8a6c764605a5f6edcc7663bd637d0b684c5d9",
+          "size": 63221984
+        },
+        {
+          "path": "cs_CZ-jirka-medium.onnx.json",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/e9c8a39444359388adaa94255becb37a5a2b8e51/cs/cs_CZ/jirka/medium/cs_CZ-jirka-medium.onnx.json",
+          "sha256": "0f3e02a631b1c17b4d6bb2fda7f113d5d52788c6494884f4e376b4b6f50cea1e",
+          "size": 6154
+        },
+        {
+          "path": "cy_GB-bu_tts-medium.onnx",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/e9c8a39444359388adaa94255becb37a5a2b8e51/cy/cy_GB/bu_tts/medium/cy_GB-bu_tts-medium.onnx",
+          "sha256": "411b513cd35975b4248cbaa8e3e5a9d9a3b8db6b77680b821e37b75d984be329",
+          "size": 77061326
+        },
+        {
+          "path": "cy_GB-bu_tts-medium.onnx.json",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/e9c8a39444359388adaa94255becb37a5a2b8e51/cy/cy_GB/bu_tts/medium/cy_GB-bu_tts-medium.onnx.json",
+          "sha256": "c318e3b8700b8eb4ed5deb276872b036dcb67e2882cc8dfb2d59d4a64018b285",
+          "size": 5145
+        },
+        {
+          "path": "da_DK-talesyntese-medium.onnx",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/e9c8a39444359388adaa94255becb37a5a2b8e51/da/da_DK/talesyntese/medium/da_DK-talesyntese-medium.onnx",
+          "sha256": "b9271efd25f7b8494bbd28d48dd675c8c119daa284f3ee488008935f515f1241",
+          "size": 63201294
+        },
+        {
+          "path": "da_DK-talesyntese-medium.onnx.json",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/e9c8a39444359388adaa94255becb37a5a2b8e51/da/da_DK/talesyntese/medium/da_DK-talesyntese-medium.onnx.json",
+          "sha256": "89fe13bd251406cc0088570d103ea7ac35823211d8466faf913268ab8506f41b",
+          "size": 4878
+        },
+        {
+          "path": "de_DE-thorsten-high.onnx",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/e9c8a39444359388adaa94255becb37a5a2b8e51/de/de_DE/thorsten/high/de_DE-thorsten-high.onnx",
+          "sha256": "9df1c43c61149ef9b39e618e2b861fbe41e1fcea9390b2dac62e8761573ea4f1",
+          "size": 113895201
+        },
+        {
+          "path": "de_DE-thorsten-high.onnx.json",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/e9c8a39444359388adaa94255becb37a5a2b8e51/de/de_DE/thorsten/high/de_DE-thorsten-high.onnx.json",
+          "sha256": "6de734444e4c3f9e33b7ebe2746dbc19b71e85f613e79c65acf623200b99a76a",
+          "size": 4875
+        },
+        {
+          "path": "el_GR-rapunzelina-medium.onnx",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/e9c8a39444359388adaa94255becb37a5a2b8e51/el/el_GR/rapunzelina/medium/el_GR-rapunzelina-medium.onnx",
+          "sha256": "3ca9fb3092215ee92edfc019b43feb0115ff4dfe638eb34474833ab1de840952",
+          "size": 62950044
+        },
+        {
+          "path": "el_GR-rapunzelina-medium.onnx.json",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/e9c8a39444359388adaa94255becb37a5a2b8e51/el/el_GR/rapunzelina/medium/el_GR-rapunzelina-medium.onnx.json",
+          "sha256": "3a6182ec7c7550e14ef15e5d9badbb18f973a434086ac9658a1b10991fd192f8",
+          "size": 4973
+        },
+        {
+          "path": "en_GB-cori-high.onnx",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/e9c8a39444359388adaa94255becb37a5a2b8e51/en/en_GB/cori/high/en_GB-cori-high.onnx",
+          "sha256": "470b4dd634c98f8a4850d7626ffc3dfc90774628eeef6605a6dd8f88f30a5903",
+          "size": 114219352
+        },
+        {
+          "path": "en_GB-cori-high.onnx.json",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/e9c8a39444359388adaa94255becb37a5a2b8e51/en/en_GB/cori/high/en_GB-cori-high.onnx.json",
+          "sha256": "9e7fb5b5671612c22f3c81cbe46c1ae87b031a4632bcb509e499dad6f1e2adec",
+          "size": 4963
+        },
+        {
+          "path": "en_US-lessac-high.onnx",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/e9c8a39444359388adaa94255becb37a5a2b8e51/en/en_US/lessac/high/en_US-lessac-high.onnx",
+          "sha256": "4cabf7c3a638017137f34a1516522032d4fe3f38228a843cc9b764ddcbcd9e09",
+          "size": 113895201
+        },
+        {
+          "path": "en_US-lessac-high.onnx.json",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/e9c8a39444359388adaa94255becb37a5a2b8e51/en/en_US/lessac/high/en_US-lessac-high.onnx.json",
+          "sha256": "db42b97d9859f257bc1561b8ed980e7fb2398402050a74ddd6cbec931a92412f",
+          "size": 4883
+        },
+        {
+          "path": "es_AR-daniela-high.onnx",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/e9c8a39444359388adaa94255becb37a5a2b8e51/es/es_AR/daniela/high/es_AR-daniela-high.onnx",
+          "sha256": "7ceb1fc0dab349418c5b54a639ae9ee595212d7c9ea422220d8419163d5cc985",
+          "size": 114199011
+        },
+        {
+          "path": "es_AR-daniela-high.onnx.json",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/e9c8a39444359388adaa94255becb37a5a2b8e51/es/es_AR/daniela/high/es_AR-daniela-high.onnx.json",
+          "sha256": "aedbf69647e1d754c62ecf8e0366ca5f16af3e768e3c6b5329af6eb6bde3852b",
+          "size": 7248
+        },
+        {
+          "path": "es_ES-davefx-medium.onnx",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/e9c8a39444359388adaa94255becb37a5a2b8e51/es/es_ES/davefx/medium/es_ES-davefx-medium.onnx",
+          "sha256": "d2c9224e122321aac3c33343957fff4d0f465226cb74c66b0f520ca3f8c0dd07",
+          "size": 63221984
+        },
+        {
+          "path": "es_ES-davefx-medium.onnx.json",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/e9c8a39444359388adaa94255becb37a5a2b8e51/es/es_ES/davefx/medium/es_ES-davefx-medium.onnx.json",
+          "sha256": "7d82d069eccca0f87963bd23c33166fe1ef6d24a6b231543931bfe692397f256",
+          "size": 6175
+        },
+        {
+          "path": "es_MX-claude-high.onnx",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/e9c8a39444359388adaa94255becb37a5a2b8e51/es/es_MX/claude/high/es_MX-claude-high.onnx",
+          "sha256": "3ef40a71ea63852cd8ab7e6fa7d2ecdcfa67a0b47c9c48e3f10e02ee02083ea0",
+          "size": 63122309
+        },
+        {
+          "path": "es_MX-claude-high.onnx.json",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/e9c8a39444359388adaa94255becb37a5a2b8e51/es/es_MX/claude/high/es_MX-claude-high.onnx.json",
+          "sha256": "1afc81f703c0e4cb3b4d7c0dca096b8b54a98806807f0170cf5eb5557723c12d",
+          "size": 4963
+        },
+        {
+          "path": "fa_IR-ganji_adabi-medium.onnx",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/e9c8a39444359388adaa94255becb37a5a2b8e51/fa/fa_IR/ganji_adabi/medium/fa_IR-ganji_adabi-medium.onnx",
+          "sha256": "e9073b41ae65759dcf95778e569c8f3780406dac99549436f6ab8e7d2336ed72",
+          "size": 63516050
+        },
+        {
+          "path": "fa_IR-ganji_adabi-medium.onnx.json",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/e9c8a39444359388adaa94255becb37a5a2b8e51/fa/fa_IR/ganji_adabi/medium/fa_IR-ganji_adabi-medium.onnx.json",
+          "sha256": "aa430ceebaa7c96d9cd6b1e73231a393901cabb23a1b7f53e8d85178a5ae70c9",
+          "size": 4964
+        },
+        {
+          "path": "fi_FI-harri-medium.onnx",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/e9c8a39444359388adaa94255becb37a5a2b8e51/fi/fi_FI/harri/medium/fi_FI-harri-medium.onnx",
+          "sha256": "315cd970fc5e3dbae98998cbe9926527196c0a3ebdc7e02e21bd9e7325fd085b",
+          "size": 63221984
+        },
+        {
+          "path": "fi_FI-harri-medium.onnx.json",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/e9c8a39444359388adaa94255becb37a5a2b8e51/fi/fi_FI/harri/medium/fi_FI-harri-medium.onnx.json",
+          "sha256": "716ad6fd8cadcdf2f926e76d6f5ce757a93a3fe55e78077319006ea27e60777f",
+          "size": 6079
+        },
+        {
+          "path": "fr_FR-upmc-medium.onnx",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/e9c8a39444359388adaa94255becb37a5a2b8e51/fr/fr_FR/upmc/medium/fr_FR-upmc-medium.onnx",
+          "sha256": "9abb3800c199148897a9ed64e100d224f3de83579f100044174ad19418f1786f",
+          "size": 76733615
+        },
+        {
+          "path": "fr_FR-upmc-medium.onnx.json",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/e9c8a39444359388adaa94255becb37a5a2b8e51/fr/fr_FR/upmc/medium/fr_FR-upmc-medium.onnx.json",
+          "sha256": "e8636ec15dfd5d72db37a02cb5320a20f2b8d339f2a0e4337da64c58a33a5868",
+          "size": 4996
+        },
+        {
+          "path": "hi_IN-rohan-medium.onnx",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/e9c8a39444359388adaa94255becb37a5a2b8e51/hi/hi_IN/rohan/medium/hi_IN-rohan-medium.onnx",
+          "sha256": "b65dc80fb34d9dcd1cf684cb297966a34983bbc93bb1696fe207f32b0b33a091",
+          "size": 62950044
+        },
+        {
+          "path": "hi_IN-rohan-medium.onnx.json",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/e9c8a39444359388adaa94255becb37a5a2b8e51/hi/hi_IN/rohan/medium/hi_IN-rohan-medium.onnx.json",
+          "sha256": "07b9ae19bd0bac7fbbc99f7ee69c91245eb5470e926632c31fc0c50ba653c817",
+          "size": 5041
+        },
+        {
+          "path": "hu_HU-anna-medium.onnx",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/e9c8a39444359388adaa94255becb37a5a2b8e51/hu/hu_HU/anna/medium/hu_HU-anna-medium.onnx",
+          "sha256": "134086669d0c0565672a4d9db812d8a8578d8dfc8f675a3f730456cf535bd1f2",
+          "size": 63221984
+        },
+        {
+          "path": "hu_HU-anna-medium.onnx.json",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/e9c8a39444359388adaa94255becb37a5a2b8e51/hu/hu_HU/anna/medium/hu_HU-anna-medium.onnx.json",
+          "sha256": "29471452aad97f5d6143c2fe346bf205cb0e42acdb7b6595413695d792efe5e5",
+          "size": 6106
+        },
+        {
+          "path": "id_ID-news_tts-medium.onnx",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/e9c8a39444359388adaa94255becb37a5a2b8e51/id/id_ID/news_tts/medium/id_ID-news_tts-medium.onnx",
+          "sha256": "ed8f02aa593f7af6b19acbdb8142e0da0dd72f46194eb33d38e0eb10a52597e8",
+          "size": 62950044
+        },
+        {
+          "path": "id_ID-news_tts-medium.onnx.json",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/e9c8a39444359388adaa94255becb37a5a2b8e51/id/id_ID/news_tts/medium/id_ID-news_tts-medium.onnx.json",
+          "sha256": "1ef677072668a5e172e0759b1d3871f129009d1167f093325a17607f7add5ad7",
+          "size": 5050
+        },
+        {
+          "path": "is_IS-salka-medium.onnx",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/e9c8a39444359388adaa94255becb37a5a2b8e51/is/is_IS/salka/medium/is_IS-salka-medium.onnx",
+          "sha256": "392a8e033772de8f7d4afa3258580f0fd509678b55014c3dc1a0d3e231475d0e",
+          "size": 76495465
+        },
+        {
+          "path": "is_IS-salka-medium.onnx.json",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/e9c8a39444359388adaa94255becb37a5a2b8e51/is/is_IS/salka/medium/is_IS-salka-medium.onnx.json",
+          "sha256": "e4290b7c398b956871fec6a5029e5d1511b44be80452511087d0d3b6408c293a",
+          "size": 4164
+        },
+        {
+          "path": "it_IT-paola-medium.onnx",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/e9c8a39444359388adaa94255becb37a5a2b8e51/it/it_IT/paola/medium/it_IT-paola-medium.onnx",
+          "sha256": "f9b8658aa8c01f8280aa88488f6e7643a639b6225a81514c40440a01f6364a20",
+          "size": 63221984
+        },
+        {
+          "path": "it_IT-paola-medium.onnx.json",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/e9c8a39444359388adaa94255becb37a5a2b8e51/it/it_IT/paola/medium/it_IT-paola-medium.onnx.json",
+          "sha256": "10e46e8534dd2d4051f1534ba6542f189f854454acea44a6d45ff464a83260fa",
+          "size": 6114
+        },
+        {
+          "path": "ka_GE-natia-medium.onnx",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/e9c8a39444359388adaa94255becb37a5a2b8e51/ka/ka_GE/natia/medium/ka_GE-natia-medium.onnx",
+          "sha256": "04bdacf188fa24499885f9109b395fe8561a05ec2cd90d55453ec5beed7af460",
+          "size": 63201294
+        },
+        {
+          "path": "ka_GE-natia-medium.onnx.json",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/e9c8a39444359388adaa94255becb37a5a2b8e51/ka/ka_GE/natia/medium/ka_GE-natia-medium.onnx.json",
+          "sha256": "906436d0f8de79fcd65576470b10c7ea937c750f9b6b6dafc72a27cebd4a88f6",
+          "size": 4842
+        },
+        {
+          "path": "kk_KZ-issai-high.onnx",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/e9c8a39444359388adaa94255becb37a5a2b8e51/kk/kk_KZ/issai/high/kk_KZ-issai-high.onnx",
+          "sha256": "4dee767c893e8535da821447d12cb030e3569e11254c14030a1da5d8b2222c16",
+          "size": 127864258
+        },
+        {
+          "path": "kk_KZ-issai-high.onnx.json",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/e9c8a39444359388adaa94255becb37a5a2b8e51/kk/kk_KZ/issai/high/kk_KZ-issai-high.onnx.json",
+          "sha256": "eb145ac8712b87beda9f0266e95b98cad76acce89d4626cd8b1408234e9842f0",
+          "size": 4358
+        },
+        {
+          "path": "ku_TR-berfin_renas-medium.onnx",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/e9c8a39444359388adaa94255becb37a5a2b8e51/ku/ku_TR/berfin_renas/medium/ku_TR-berfin_renas-medium.onnx",
+          "sha256": "bc0b2cf086f9a33ca1d7ca2ca80b6f35f8917d0c89afe4a645c5b9d56ac355c4",
+          "size": 77060307
+        },
+        {
+          "path": "ku_TR-berfin_renas-medium.onnx.json",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/e9c8a39444359388adaa94255becb37a5a2b8e51/ku/ku_TR/berfin_renas/medium/ku_TR-berfin_renas-medium.onnx.json",
+          "sha256": "66d0da87aa8e572c7e6ee67647aa6af6008e85e38819679f17dc9b86e3affca8",
+          "size": 5131
+        },
+        {
+          "path": "lb_LU-marylux-medium.onnx",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/e9c8a39444359388adaa94255becb37a5a2b8e51/lb/lb_LU/marylux/medium/lb_LU-marylux-medium.onnx",
+          "sha256": "4147ecacdd98932951d0f956555542de358d3ccff708d4996e305c3ce287097a",
+          "size": 63201294
+        },
+        {
+          "path": "lb_LU-marylux-medium.onnx.json",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/e9c8a39444359388adaa94255becb37a5a2b8e51/lb/lb_LU/marylux/medium/lb_LU-marylux-medium.onnx.json",
+          "sha256": "e5c5dec5433d33ff573e76fa567e80dcf636d05de5dcc817b273963f0733d742",
+          "size": 4979
+        },
+        {
+          "path": "lv_LV-aivars-medium.onnx",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/e9c8a39444359388adaa94255becb37a5a2b8e51/lv/lv_LV/aivars/medium/lv_LV-aivars-medium.onnx",
+          "sha256": "9d855a47c22e2b94795be9e0eb9e8c4c02ce251dc89461dede94de20ff08bd8e",
+          "size": 63511038
+        },
+        {
+          "path": "lv_LV-aivars-medium.onnx.json",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/e9c8a39444359388adaa94255becb37a5a2b8e51/lv/lv_LV/aivars/medium/lv_LV-aivars-medium.onnx.json",
+          "sha256": "08ae2c297be8aa04f15f3f97b7ffeae0146b30b0bd8f7baebcdc46bc2c2f33dc",
+          "size": 7242
+        },
+        {
+          "path": "ml_IN-arjun-medium.onnx",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/e9c8a39444359388adaa94255becb37a5a2b8e51/ml/ml_IN/arjun/medium/ml_IN-arjun-medium.onnx",
+          "sha256": "e881130516a874306972a07dcf262e6900140430c5658131121744a80ef3f11b",
+          "size": 62950044
+        },
+        {
+          "path": "ml_IN-arjun-medium.onnx.json",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/e9c8a39444359388adaa94255becb37a5a2b8e51/ml/ml_IN/arjun/medium/ml_IN-arjun-medium.onnx.json",
+          "sha256": "2804f070954e56545e88101b70331d444402187899d0a6ff03e5d44bee813245",
+          "size": 5044
+        },
+        {
+          "path": "ne_NP-chitwan-medium.onnx",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/e9c8a39444359388adaa94255becb37a5a2b8e51/ne/ne_NP/chitwan/medium/ne_NP-chitwan-medium.onnx",
+          "sha256": "093c497b0cbe9385bb3af2f2cf3fbc400fe1e07803b2ab43e369c49991ba7e82",
+          "size": 63221984
+        },
+        {
+          "path": "ne_NP-chitwan-medium.onnx.json",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/e9c8a39444359388adaa94255becb37a5a2b8e51/ne/ne_NP/chitwan/medium/ne_NP-chitwan-medium.onnx.json",
+          "sha256": "809d4d4b8656e85d9cb3aa48c716f3459e2c585609a22918558f2367e627e7b3",
+          "size": 6224
+        },
+        {
+          "path": "nl_BE-nathalie-medium.onnx",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/e9c8a39444359388adaa94255becb37a5a2b8e51/nl/nl_BE/nathalie/medium/nl_BE-nathalie-medium.onnx",
+          "sha256": "2f12aea027806c24a0e9fb00080d2ee4cb0954604cc74e2fcdfe40b5d1015a09",
+          "size": 63221984
+        },
+        {
+          "path": "nl_BE-nathalie-medium.onnx.json",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/e9c8a39444359388adaa94255becb37a5a2b8e51/nl/nl_BE/nathalie/medium/nl_BE-nathalie-medium.onnx.json",
+          "sha256": "eb3acc456a61317d72c34a5ca97a047e60a6e7b8b31a9b9cb9318d5217374034",
+          "size": 6251
+        },
+        {
+          "path": "nl_NL-mls-medium.onnx",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/e9c8a39444359388adaa94255becb37a5a2b8e51/nl/nl_NL/mls/medium/nl_NL-mls-medium.onnx",
+          "sha256": "88312e0fbf505b87caf2373d94c1384892e86b1bf2ee482cf65dc8ba179cc7d3",
+          "size": 76584246
+        },
+        {
+          "path": "nl_NL-mls-medium.onnx.json",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/e9c8a39444359388adaa94255becb37a5a2b8e51/nl/nl_NL/mls/medium/nl_NL-mls-medium.onnx.json",
+          "sha256": "6ddb215d38f1392ab935ad45441b82ada1eeae0452a2d6849ed71ea4f2e0aa63",
+          "size": 5856
+        },
+        {
+          "path": "no_NO-talesyntese-medium.onnx",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/e9c8a39444359388adaa94255becb37a5a2b8e51/no/no_NO/talesyntese/medium/no_NO-talesyntese-medium.onnx",
+          "sha256": "f5f33d4e2a67cbef7cc5bab6d4b773a815e6a5cb02438509ea9b7493696f539f",
+          "size": 63221984
+        },
+        {
+          "path": "no_NO-talesyntese-medium.onnx.json",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/e9c8a39444359388adaa94255becb37a5a2b8e51/no/no_NO/talesyntese/medium/no_NO-talesyntese-medium.onnx.json",
+          "sha256": "373bcab7364e99f8ab9d4ffc79dfb7599171000e62c010d4354a3268bd2d404c",
+          "size": 6256
+        },
+        {
+          "path": "pl_PL-bass-high.onnx",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/e9c8a39444359388adaa94255becb37a5a2b8e51/pl/pl_PL/bass/high/pl_PL-bass-high.onnx",
+          "sha256": "73b8408967c58118700f21eb2413cd8b666c7844c6136cf674bf5dd56bde72c2",
+          "size": 114204024
+        },
+        {
+          "path": "pl_PL-bass-high.onnx.json",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/e9c8a39444359388adaa94255becb37a5a2b8e51/pl/pl_PL/bass/high/pl_PL-bass-high.onnx.json",
+          "sha256": "7bb41aa14fee87a31cc32264119c09e3553335196d3db15b39b1c18790e13c59",
+          "size": 4954
+        },
+        {
+          "path": "pt_BR-cadu-medium.onnx",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/e9c8a39444359388adaa94255becb37a5a2b8e51/pt/pt_BR/cadu/medium/pt_BR-cadu-medium.onnx",
+          "sha256": "d5a662e3f606d5a49dd29ba9ce90c304ae45dd9543f8b0c773bcb0de282499de",
+          "size": 63221984
+        },
+        {
+          "path": "pt_BR-cadu-medium.onnx.json",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/e9c8a39444359388adaa94255becb37a5a2b8e51/pt/pt_BR/cadu/medium/pt_BR-cadu-medium.onnx.json",
+          "sha256": "28c27ae86debf5e304176c5be533bbb3a483e456f42272eeb7dbfede48dae741",
+          "size": 6256
+        },
+        {
+          "path": "ro_RO-mihai-medium.onnx",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/e9c8a39444359388adaa94255becb37a5a2b8e51/ro/ro_RO/mihai/medium/ro_RO-mihai-medium.onnx",
+          "sha256": "ac9e1be65c059279c53500f11e8c276657c7e48a2d33b733add35dbe75748e29",
+          "size": 63221984
+        },
+        {
+          "path": "ro_RO-mihai-medium.onnx.json",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/e9c8a39444359388adaa94255becb37a5a2b8e51/ro/ro_RO/mihai/medium/ro_RO-mihai-medium.onnx.json",
+          "sha256": "676076b40563fd494fca394265b0a90f9a984f2949b89ed3c83447917b3e8f3a",
+          "size": 6164
+        },
+        {
+          "path": "ru_RU-denis-medium.onnx",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/e9c8a39444359388adaa94255becb37a5a2b8e51/ru/ru_RU/denis/medium/ru_RU-denis-medium.onnx",
+          "sha256": "879bc365cb14d1380e3f5ed6044162ccf54c99f6161871569b7f830aec3ce841",
+          "size": 63221984
+        },
+        {
+          "path": "ru_RU-denis-medium.onnx.json",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/e9c8a39444359388adaa94255becb37a5a2b8e51/ru/ru_RU/denis/medium/ru_RU-denis-medium.onnx.json",
+          "sha256": "5891b94580ae739a8cdc5d17591db6800333f85164d13599aca893883d99b9eb",
+          "size": 6196
+        },
+        {
+          "path": "sk_SK-lili-medium.onnx",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/e9c8a39444359388adaa94255becb37a5a2b8e51/sk/sk_SK/lili/medium/sk_SK-lili-medium.onnx",
+          "sha256": "5e157712483b66d99289e663ca5728bceb4b4e48d84d837c58796b2f9690de16",
+          "size": 63221984
+        },
+        {
+          "path": "sk_SK-lili-medium.onnx.json",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/e9c8a39444359388adaa94255becb37a5a2b8e51/sk/sk_SK/lili/medium/sk_SK-lili-medium.onnx.json",
+          "sha256": "3dd2ed090b681d8ddd9117c8413d9c8a5b56e6845b7bdcae8e2269447917e464",
+          "size": 6151
+        },
+        {
+          "path": "sl_SI-artur-medium.onnx",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/e9c8a39444359388adaa94255becb37a5a2b8e51/sl/sl_SI/artur/medium/sl_SI-artur-medium.onnx",
+          "sha256": "9222ed93ef425524ad4be0b083369af8ea8db18455576a6016b154192f4ed38c",
+          "size": 63200492
+        },
+        {
+          "path": "sl_SI-artur-medium.onnx.json",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/e9c8a39444359388adaa94255becb37a5a2b8e51/sl/sl_SI/artur/medium/sl_SI-artur-medium.onnx.json",
+          "sha256": "741283430f1fa2be5c61717c6f1fe795a7b9f537491927340dd12f90f3b3cc04",
+          "size": 4970
+        },
+        {
+          "path": "sq_AL-edon-medium.onnx",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/e9c8a39444359388adaa94255becb37a5a2b8e51/sq/sq_AL/edon/medium/sq_AL-edon-medium.onnx",
+          "sha256": "5d0ae8af36a00ac6813517b2af47bc4cda42e88ece04f6076ae3b0f5479c57c8",
+          "size": 63511038
+        },
+        {
+          "path": "sq_AL-edon-medium.onnx.json",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/e9c8a39444359388adaa94255becb37a5a2b8e51/sq/sq_AL/edon/medium/sq_AL-edon-medium.onnx.json",
+          "sha256": "e9ee77beea52d8042bca589448bb48033ac0f7c1d86daee84ad1d5692d1270f7",
+          "size": 4961
+        },
+        {
+          "path": "sr_RS-serbski_institut-medium.onnx",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/e9c8a39444359388adaa94255becb37a5a2b8e51/sr/sr_RS/serbski_institut/medium/sr_RS-serbski_institut-medium.onnx",
+          "sha256": "d7003890cf596e653f660a4fd97fd17f57f1eceb6d9727abad9cd76d2fda0d80",
+          "size": 76733615
+        },
+        {
+          "path": "sr_RS-serbski_institut-medium.onnx.json",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/e9c8a39444359388adaa94255becb37a5a2b8e51/sr/sr_RS/serbski_institut/medium/sr_RS-serbski_institut-medium.onnx.json",
+          "sha256": "39ad6531b46ac629c0bed10aa9205dd2431e2dab3808b8535808711db87c2bc0",
+          "size": 4999
+        },
+        {
+          "path": "sv_SE-lisa-medium.onnx",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/e9c8a39444359388adaa94255becb37a5a2b8e51/sv/sv_SE/lisa/medium/sv_SE-lisa-medium.onnx",
+          "sha256": "94cae912b31d6e9140d3f5160f1815951588600c7a9e43d539ba1e81a110d131",
+          "size": 63511038
+        },
+        {
+          "path": "sv_SE-lisa-medium.onnx.json",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/e9c8a39444359388adaa94255becb37a5a2b8e51/sv/sv_SE/lisa/medium/sv_SE-lisa-medium.onnx.json",
+          "sha256": "51e48b65d7427aee9e8e736b370ff4fe6e3e45e47a56e5d8819647b7076ffb0a",
+          "size": 7239
+        },
+        {
+          "path": "sw_CD-lanfrica-medium.onnx",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/e9c8a39444359388adaa94255becb37a5a2b8e51/sw/sw_CD/lanfrica/medium/sw_CD-lanfrica-medium.onnx",
+          "sha256": "24c66f055c046d9c6ca550178aecfec016259a5b9c64d4c56724efeeea4b2ed5",
+          "size": 63221984
+        },
+        {
+          "path": "sw_CD-lanfrica-medium.onnx.json",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/e9c8a39444359388adaa94255becb37a5a2b8e51/sw/sw_CD/lanfrica/medium/sw_CD-lanfrica-medium.onnx.json",
+          "sha256": "ca83a8372a7ad5873de00ba3bc7c69110507355407a5faf3e192f5969fb174ad",
+          "size": 6135
+        },
+        {
+          "path": "te_IN-maya-medium.onnx",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/e9c8a39444359388adaa94255becb37a5a2b8e51/te/te_IN/maya/medium/te_IN-maya-medium.onnx",
+          "sha256": "c3518ad4e3ca8ea6059c1e002f3772068f634960f58b237a96ff629db1c6200e",
+          "size": 62950044
+        },
+        {
+          "path": "te_IN-maya-medium.onnx.json",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/e9c8a39444359388adaa94255becb37a5a2b8e51/te/te_IN/maya/medium/te_IN-maya-medium.onnx.json",
+          "sha256": "c07074aadf0a33e230647611af9041e1fb6609b995d017ee95009586a491508f",
+          "size": 5040
+        },
+        {
+          "path": "tr_TR-dfki-medium.onnx",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/e9c8a39444359388adaa94255becb37a5a2b8e51/tr/tr_TR/dfki/medium/tr_TR-dfki-medium.onnx",
+          "sha256": "2844717f524ab965d3fe86e60562cbb601d3e456836efcc2196cc3a14112a8fb",
+          "size": 63201294
+        },
+        {
+          "path": "tr_TR-dfki-medium.onnx.json",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/e9c8a39444359388adaa94255becb37a5a2b8e51/tr/tr_TR/dfki/medium/tr_TR-dfki-medium.onnx.json",
+          "sha256": "13ebd7810f1b61b5027583cf3131a0a233b6ea81c38f2200ebc4ff41c3cca039",
+          "size": 4960
+        },
+        {
+          "path": "uk_UA-ukrainian_tts-medium.onnx",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/e9c8a39444359388adaa94255becb37a5a2b8e51/uk/uk_UA/ukrainian_tts/medium/uk_UA-ukrainian_tts-medium.onnx",
+          "sha256": "7920419ac5f6fd8b6450520f24b52ed5a319cb53dd018fbcd71c9e079cbac84f",
+          "size": 76735663
+        },
+        {
+          "path": "uk_UA-ukrainian_tts-medium.onnx.json",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/e9c8a39444359388adaa94255becb37a5a2b8e51/uk/uk_UA/ukrainian_tts/medium/uk_UA-ukrainian_tts-medium.onnx.json",
+          "sha256": "4e96e72917ca9b94edc77d6ccfee03a73f450ba2fc1ca93c2e562bc014e5aa55",
+          "size": 2002
+        },
+        {
+          "path": "vi_VN-vais1000-medium.onnx",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/e9c8a39444359388adaa94255becb37a5a2b8e51/vi/vi_VN/vais1000/medium/vi_VN-vais1000-medium.onnx",
+          "sha256": "0567643f67b8329a46b3f0b549befc58e1e7e21ef558677768068d23a41d8471",
+          "size": 63221984
+        },
+        {
+          "path": "vi_VN-vais1000-medium.onnx.json",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/e9c8a39444359388adaa94255becb37a5a2b8e51/vi/vi_VN/vais1000/medium/vi_VN-vais1000-medium.onnx.json",
+          "sha256": "19240ab1eb13e5eb9c7dd00f9d1de5db08ff88d591c5008cbd24f1a25f51e13a",
+          "size": 6197
+        },
+        {
+          "path": "zh_CN-huayan-medium.onnx",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/e9c8a39444359388adaa94255becb37a5a2b8e51/zh/zh_CN/huayan/medium/zh_CN-huayan-medium.onnx",
+          "sha256": "9929917bf8cabb26fd528ea44d3a6699c11e87317a14765312420be230be0f3d",
+          "size": 63201294
+        },
+        {
+          "path": "zh_CN-huayan-medium.onnx.json",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/e9c8a39444359388adaa94255becb37a5a2b8e51/zh/zh_CN/huayan/medium/zh_CN-huayan-medium.onnx.json",
+          "sha256": "d521dc45504a8ccc99e325822b35946dd701840bfb07e3dbb31a40929ed6a82b",
+          "size": 4822
+        }
+      ]
+    },
+    {
+      "name": "piper-wheels-cp310",
+      "source": "https://pypi.org/simple",
+      "revision": "cp310-manylinux_2_35_x86_64",
+      "layout": "wheelhouse",
+      "dir": "python/piper-wheels-cp310",
+      "locks": [
+        "docker/requirements.txt",
+        "docker/requirements-gpu.txt"
+      ],
+      "python": "3.10",
+      "glibc": "2.35",
+      "resolved": "2026-11-22",
+      "build_contexts": {
+        "piper-gpu": [
+          "piper-wheels"
+        ]
+      },
+      "files": [
+        {
+          "path": "blinker-1.9.0-py3-none-any.whl",
+          "url": "https://files.pythonhosted.org/packages/10/cb/f2ad4230dc2eb1a74edf38f1a38b9b52277f75bef262d8908e60d957e13c/blinker-1.9.0-py3-none-any.whl",
+          "sha256": "ba0efaa9080b619ff2f3459d1d500c57bddea4a6b424b60a91141db6fd2f08bc",
+          "size": 8458
+        },
+        {
+          "path": "click-8.5.1-py3-none-any.whl",
+          "url": "https://files.pythonhosted.org/packages/31/7d/164b7ffc8624fe9efb4221bf9af485d5c1e41b9ae118045d2b6dc5457d8b/click-8.5.1-py3-none-any.whl",
+          "sha256": "8bb5376d2006950386f8c6427613334a2acadc5f559cb80e638d00b4df957e37",
+          "size": 126163
+        },
+        {
+          "path": "coloredlogs-15.0.1-py2.py3-none-any.whl",
+          "url": "https://files.pythonhosted.org/packages/a7/06/3d6badcf13db419e25b07041d9c7b4a2c331d3f4e7134445ec5df57714cd/coloredlogs-15.0.1-py2.py3-none-any.whl",
+          "sha256": "612ee75c546f53e92e70049c9dbfcc18c935a2b9a53b66085ce9ef6a6e5c0934",
+          "size": 46018
+        },
+        {
+          "path": "flask-3.1.3-py3-none-any.whl",
+          "url": "https://files.pythonhosted.org/packages/7f/9c/34f6962f9b9e9c71f6e5ed806e0d0ff03c9d1b0b2340088a0cf4bce09b18/flask-3.1.3-py3-none-any.whl",
+          "sha256": "f4bcbefc124291925f1a26446da31a5178f9483862233b23c0c96a20701f670c",
+          "size": 103424
+        },
+        {
+          "path": "flatbuffers-25.12.19-py2.py3-none-any.whl",
+          "url": "https://files.pythonhosted.org/packages/e8/2d/d2a548598be01649e2d46231d151a6c56d10b964d94043a335ae56ea2d92/flatbuffers-25.12.19-py2.py3-none-any.whl",
+          "sha256": "7634f50c427838bb021c2d66a3d1168e9d199b0607e6329399f04846d42e20b4",
+          "size": 26661
+        },
+        {
+          "path": "humanfriendly-10.0-py2.py3-none-any.whl",
+          "url": "https://files.pythonhosted.org/packages/f0/0f/310fb31e39e2d734ccaa2c0fb981ee41f7bd5056ce9bc29b2248bd569169/humanfriendly-10.0-py2.py3-none-any.whl",
+          "sha256": "1697e1a8a8f550fd43c2865cd84542fc175a61dcb779b6fee18cf6b6ccba1477",
+          "size": 86794
+        },
+        {
+          "path": "itsdangerous-2.2.0-py3-none-any.whl",
+          "url": "https://files.pythonhosted.org/packages/04/96/92447566d16df59b2a776c0fb82dbc4d9e07cd95062562af01e408583fc4/itsdangerous-2.2.0-py3-none-any.whl",
+          "sha256": "c6242fc49e35958c8b15141343aa660db5fc54d4f13a1db01a3f5891b98700ef",
+          "size": 16234
+        },
+        {
+          "path": "jinja2-3.1.6-py3-none-any.whl",
+          "url": "https://files.pythonhosted.org/packages/62/a1/3d680cbfd5f4b8f15abc1d571870c5fc3e594bb582bc3b64ea099db13e56/jinja2-3.1.6-py3-none-any.whl",
+          "sha256": "85ece4451f492d0c13c5dd7c13a64681a86afae63a5f347908daf103ce6d2f67",
+          "size": 134899
+        },
+        {
+          "path": "markupsafe-3.0.4-cp310-cp310-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+          "url": "https://files.pythonhosted.org/packages/00/26/c4708ed3b0f08e8e6d7cbce3314ac130cb5352d1f62951b6fef7878f2b1e/markupsafe-3.0.4-cp310-cp310-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+          "sha256": "d1aca03ede943eb80ab3d63bb082c84b7aab85ea83bd0fd0c200260945fb49d9",
+          "size": 20712
+        },
+        {
+          "path": "mpmath-1.3.0-py3-none-any.whl",
+          "url": "https://files.pythonhosted.org/packages/43/e3/7d92a15f894aa0c9c4b49b8ee9ac9850d6e63b03c9c32c0367a13ae62209/mpmath-1.3.0-py3-none-any.whl",
+          "sha256": "a0b2b9fe80bbcd81a6647ff13108738cfb482d481d826cc0e02f5b35e5c88d2c",
+          "size": 536198
+        },
+        {
+          "path": "numpy-1.26.4-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+          "url": "https://files.pythonhosted.org/packages/4b/d7/ecf66c1cd12dc28b4040b15ab4d17b773b87fa9d29ca16125de01adb36cd/numpy-1.26.4-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+          "sha256": "ffa75af20b44f8dba823498024771d5ac50620e6915abac414251bd971b4529f",
+          "size": 18240889
+        },
+        {
+          "path": "nvidia_ml_py-12.570.86-py3-none-any.whl",
+          "url": "https://files.pythonhosted.org/packages/d8/a8/ec37169be4e2b7063b9076ed3fe0661e87335fbca665eed3f48c415cb234/nvidia_ml_py-12.570.86-py3-none-any.whl",
+          "sha256": "58907de35a845abd13dcb227f18298f3b5dd94a72d04c9e594e77711e95c0b51",
+          "size": 44442
+        },
+        {
+          "path": "onnxruntime-1.23.2-cp310-cp310-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+          "url": "https://files.pythonhosted.org/packages/fb/56/179bf90679984c85b417664c26aae4f427cba7514bd2d65c43b181b7b08b/onnxruntime-1.23.2-cp310-cp310-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+          "sha256": "4ca88747e708e5c67337b0f65eed4b7d0dd70d22ac332038c9fc4635760018f7",
+          "size": 17370357
+        },
+        {
+          "path": "onnxruntime_gpu-1.23.2-cp310-cp310-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+          "url": "https://files.pythonhosted.org/packages/cb/ae/39283748c68a96be4f5f8a9561e0e3ca92af1eae6c2b1c07fb1da5f65cd1/onnxruntime_gpu-1.23.2-cp310-cp310-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+          "sha256": "18de50c6c8eea50acc405ea13d299aec593e46478d7a22cd32cdbbdf7c42899d",
+          "size": 300525411
+        },
+        {
+          "path": "packaging-26.3-py3-none-any.whl",
+          "url": "https://files.pythonhosted.org/packages/63/34/ba1c580383c9eada3711951fef0795c80b829a078d72188184bcab9dd527/packaging-26.3-py3-none-any.whl",
+          "sha256": "d7193f7c8e4e93f444fde0262bf90af30e16fa0ad0ad44cb553c87339b23cd1c",
+          "size": 129956
+        },
+        {
+          "path": "piper_tts-1.3.0-cp39-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.manylinux_2_28_x86_64.whl",
+          "url": "https://files.pythonhosted.org/packages/2b/73/3d29175cfd93e791baaef3335819778d3f8c8898e2fe16cd0cc8b8163f84/piper_tts-1.3.0-cp39-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.manylinux_2_28_x86_64.whl",
+          "sha256": "234c25474655b26f3418b84522c815c43e9b1bc8a1fdb13c2b28514290c165f0",
+          "size": 13836748
+        },
+        {
+          "path": "prometheus_client-0.26.0-py3-none-any.whl",
+          "url": "https://files.pythonhosted.org/packages/eb/a3/b69efbf4143b5b9859b977770bbbabcc2796b702fa69dc40271e45cd5a56/prometheus_client-0.26.0-py3-none-any.whl",
+          "sha256": "fa93d06737aa02bacd05794768508bb97d2fbee28cb3bca04eaae92f0ca953d6",
+          "size": 64494
+        },
+        {
+          "path": "protobuf-7.36.2-cp310-abi3-manylinux2014_x86_64.whl",
+          "url": "https://files.pythonhosted.org/packages/db/f3/3996583dd2906297a637af12114deddf7658af6e683fedb83be061983fb5/protobuf-7.36.2-cp310-abi3-manylinux2014_x86_64.whl",
+          "sha256": "89f23aa53c24553a2416fd4fd1ec06f74fa42b14b546d8883128813f775bbfd2",
+          "size": 343223
+        },
+        {
+          "path": "sympy-1.14.0-py3-none-any.whl",
+          "url": "https://files.pythonhosted.org/packages/a2/09/77d55d46fd61b4a135c444fc97158ef34a095e5681d0a6c10b75bf356191/sympy-1.14.0-py3-none-any.whl",
+          "sha256": "e091cc3e99d2141a0ba2847328f5479b05d94a6635cb96148ccb3f34671bd8f5",
+          "size": 6299353
+        },
+        {
+          "path": "werkzeug-3.1.9-py3-none-any.whl",
+          "url": "https://files.pythonhosted.org/packages/a1/38/df03f564f43cec2684823f3cccae1a652ee7face1cbaa76fb223096e64d7/werkzeug-3.1.9-py3-none-any.whl",
+          "sha256": "6392e50c78460ba618e5b21f08a71f59c99ce99cdc6cf6e3dd7e6ccca8754fab",
+          "size": 228700
+        }
+      ]
+    },
+    {
+      "name": "piper-wheels-cp311",
+      "source": "https://pypi.org/simple",
+      "revision": "cp311-manylinux_2_36_x86_64",
+      "layout": "wheelhouse",
+      "dir": "python/piper-wheels-cp311",
+      "locks": [
+        "docker/requirements.txt"
+      ],
+      "python": "3.11",
+      "glibc": "2.36",
+      "resolved": "2026-11-22",
+      "build_contexts": {
+        "piper-cpu": [
+          "piper-wheels"
+        ]
+      },
+      "files": [
+        {
+          "path": "blinker-1.9.0-py3-none-any.whl",
+          "url": "https://files.pythonhosted.org/packages/10/cb/f2ad4230dc2eb1a74edf38f1a38b9b52277f75bef262d8908e60d957e13c/blinker-1.9.0-py3-none-any.whl",
+          "sha256": "ba0efaa9080b619ff2f3459d1d500c57bddea4a6b424b60a91141db6fd2f08bc",
+          "size": 8458
+        },
+        {
+          "path": "click-8.5.1-py3-none-any.whl",
+          "url": "https://files.pythonhosted.org/packages/31/7d/164b7ffc8624fe9efb4221bf9af485d5c1e41b9ae118045d2b6dc5457d8b/click-8.5.1-py3-none-any.whl",
+          "sha256": "8bb5376d2006950386f8c6427613334a2acadc5f559cb80e638d00b4df957e37",
+          "size": 126163
+        },
+        {
+          "path": "flask-3.1.3-py3-none-any.whl",
+          "url": "https://files.pythonhosted.org/packages/7f/9c/34f6962f9b9e9c71f6e5ed806e0d0ff03c9d1b0b2340088a0cf4bce09b18/flask-3.1.3-py3-none-any.whl",
+          "sha256": "f4bcbefc124291925f1a26446da31a5178f9483862233b23c0c96a20701f670c",
+          "size": 103424
+        },
+        {
+          "path": "flatbuffers-25.12.19-py2.py3-none-any.whl",
+          "url": "https://files.pythonhosted.org/packages/e8/2d/d2a548598be01649e2d46231d151a6c56d10b964d94043a335ae56ea2d92/flatbuffers-25.12.19-py2.py3-none-any.whl",
+          "sha256": "7634f50c427838bb021c2d66a3d1168e9d199b0607e6329399f04846d42e20b4",
+          "size": 26661
+        },
+        {
+          "path": "itsdangerous-2.2.0-py3-none-any.whl",
+          "url": "https://files.pythonhosted.org/packages/04/96/92447566d16df59b2a776c0fb82dbc4d9e07cd95062562af01e408583fc4/itsdangerous-2.2.0-py3-none-any.whl",
+          "sha256": "c6242fc49e35958c8b15141343aa660db5fc54d4f13a1db01a3f5891b98700ef",
+          "size": 16234
+        },
+        {
+          "path": "jinja2-3.1.6-py3-none-any.whl",
+          "url": "https://files.pythonhosted.org/packages/62/a1/3d680cbfd5f4b8f15abc1d571870c5fc3e594bb582bc3b64ea099db13e56/jinja2-3.1.6-py3-none-any.whl",
+          "sha256": "85ece4451f492d0c13c5dd7c13a64681a86afae63a5f347908daf103ce6d2f67",
+          "size": 134899
+        },
+        {
+          "path": "markupsafe-3.0.4-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+          "url": "https://files.pythonhosted.org/packages/81/a5/a513b76c139a3915b43404324e55c0b7979ae4f0d39eb6f075b0282e90a8/markupsafe-3.0.4-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+          "sha256": "6da83a088f8ef93b2d483a8232a4dbf4d69d3d8496b568a03c56becac43e1808",
+          "size": 22961
+        },
+        {
+          "path": "numpy-1.26.4-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+          "url": "https://files.pythonhosted.org/packages/3a/d0/edc009c27b406c4f9cbc79274d6e46d634d139075492ad055e3d68445925/numpy-1.26.4-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+          "sha256": "666dbfb6ec68962c033a450943ded891bed2d54e6755e35e5835d63f4f6931d5",
+          "size": 18252005
+        },
+        {
+          "path": "onnxruntime-1.32.0-cp311-cp311-manylinux_2_28_x86_64.whl",
+          "url": "https://files.pythonhosted.org/packages/1d/46/e6f356c9539d2eed44126de3421a81e217da2ad91b22dc11b379cb1e384f/onnxruntime-1.32.0-cp311-cp311-manylinux_2_28_x86_64.whl",
+          "sha256": "5a34fc4dfeb5a7b4a74c95dcba1e773d722abda720b474edf1b0c419dc6d163d",
+          "size": 27773237
+        },
+        {
+          "path": "packaging-26.3-py3-none-any.whl",
+          "url": "https://files.pythonhosted.org/packages/63/34/ba1c580383c9eada3711951fef0795c80b829a078d72188184bcab9dd527/packaging-26.3-py3-none-any.whl",
+          "sha256": "d7193f7c8e4e93f444fde0262bf90af30e16fa0ad0ad44cb553c87339b23cd1c",
+          "size": 129956
+        },
+        {
+          "path": "piper_tts-1.3.0-cp39-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.manylinux_2_28_x86_64.whl",
+          "url": "https://files.pythonhosted.org/packages/2b/73/3d29175cfd93e791baaef3335819778d3f8c8898e2fe16cd0cc8b8163f84/piper_tts-1.3.0-cp39-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.manylinux_2_28_x86_64.whl",
+          "sha256": "234c25474655b26f3418b84522c815c43e9b1bc8a1fdb13c2b28514290c165f0",
+          "size": 13836748
+        },
+        {
+          "path": "prometheus_client-0.26.0-py3-none-any.whl",
+          "url": "https://files.pythonhosted.org/packages/eb/a3/b69efbf4143b5b9859b977770bbbabcc2796b702fa69dc40271e45cd5a56/prometheus_client-0.26.0-py3-none-any.whl",
+          "sha256": "fa93d06737aa02bacd05794768508bb97d2fbee28cb3bca04eaae92f0ca953d6",
+          "size": 64494
+        },
+        {
+          "path": "protobuf-7.36.2-cp310-abi3-manylinux2014_x86_64.whl",
+          "url": "https://files.pythonhosted.org/packages/db/f3/3996583dd2906297a637af12114deddf7658af6e683fedb83be061983fb5/protobuf-7.36.2-cp310-abi3-manylinux2014_x86_64.whl",
+          "sha256": "89f23aa53c24553a2416fd4fd1ec06f74fa42b14b546d8883128813f775bbfd2",
+          "size": 343223
+        },
+        {
+          "path": "werkzeug-3.1.9-py3-none-any.whl",
+          "url": "https://files.pythonhosted.org/packages/a1/38/df03f564f43cec2684823f3cccae1a652ee7face1cbaa76fb223096e64d7/werkzeug-3.1.9-py3-none-any.whl",
+          "sha256": "6392e50c78460ba618e5b21f08a71f59c99ce99cdc6cf6e3dd7e6ccca8754fab",
+          "size": 228700
+        }
+      ]
+    }
+  ]
+}

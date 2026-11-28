@@ -1,0 +1,11 @@
+{
+ "schema_version": 1,
+ "resolved": "2026-11-21",
+ "images": {
+  "debian:bullseye": "sha256:6f519a81440354a85eb592c5f32109ab80605f6b892455983a6f618bf87fabe9",
+  "docker/dockerfile:1.7": "sha256:a57df69d0ea827fb7266491f2813635de6f17269be881f696fbfdf2d83dda33e",
+  "nvcr.io/nvidia/pytorch:22.03-py3": "sha256:aba37c9ec089ce56e30686eafb535685ad31c53996b0e44626893e292157bf17",
+  "nvidia/cuda:12.8.1-cudnn-runtime-ubuntu22.04": "sha256:17e2934e1fa96152b14f78078bfbafd0f00f391df995dc6c641a720fce1202bb",
+  "python:3.11-slim": "sha256:07d4824036af339fa1b6ef769cc99d9c10a141769538b52b3b597c84f7a7b535"
+ }
+}
