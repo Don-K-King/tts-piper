@@ -4,7 +4,9 @@ Tests, ruff and gitleaks read an export of HEAD, never the checkout: there they
 would see the artefact store and local files. The tests run in a throwaway venv
 of the CPU image's interpreter, installed from the locked wheelhouse of the
 store, so the server test imports the real piper package instead of skipping.
-The store is verified without network through ARTIFACT_STORE.
+The store is verified without network through ARTIFACT_STORE. The store never
+leaves the build host: only on a GitHub runner without one does the gate install
+the same hash lock from the package index and skip the verify.
 """
 
 from __future__ import annotations
@@ -43,9 +45,9 @@ def test_the_gate_runs_pytest_ruff_the_store_and_both_gitleaks_scans():
     assert re.search(r"gitleaks git \. --redact", code)
 
 
-def test_the_test_venv_installs_the_cpu_lock_from_the_store_only():
+def test_the_test_venv_installs_the_cpu_lock_from_the_store():
     """The packages the tests import are the image's: the CPU lock with its
-    hashes out of piper-wheels-cp311, never an index."""
+    hashes out of piper-wheels-cp311. The first install line is the store's."""
 
     code = "\n".join(_code_lines(CHECK)).replace("\\\n", " ")
     install = re.search(r"uv pip install[^\n]*", code)
@@ -90,3 +92,64 @@ def test_the_cleanup_deletes_only_its_own_export_and_venv(tmp_path):
     assert foreign.is_dir()
     assert not export.exists()
     assert not venv.exists()
+
+
+def _function(name: str) -> str:
+    text = CHECK.read_text(encoding="utf-8")
+    return re.search(rf"(?ms)^{name}\(\) \{{\n.*?^\}}\n", text).group(0)
+
+
+def _store_mode(tmp_path: Path, store: Path, github_actions: str | None) -> subprocess.CompletedProcess:
+    env = {k: v for k, v in os.environ.items() if k != "GITHUB_ACTIONS"}
+    if github_actions is not None:
+        env["GITHUB_ACTIONS"] = github_actions
+    script = f'set -euo pipefail\nSTORE="{store}"\n{_function("store_mode")}MODE="$(store_mode)"\necho "$MODE"\n'
+    return subprocess.run(["bash", "-c", script], capture_output=True, text=True, env=env, check=False)
+
+
+def test_a_present_store_is_used_everywhere(tmp_path):
+    store = tmp_path / "artifact-store"
+    store.mkdir()
+    for value in (None, "true"):
+        done = _store_mode(tmp_path, store, value)
+        assert (done.returncode, done.stdout) == (0, "store\n"), (value, done.stderr)
+
+
+def test_a_missing_store_stops_the_gate_outside_ci(tmp_path):
+    for value in (None, "", "false", "1"):
+        done = _store_mode(tmp_path, tmp_path / "absent", value)
+        assert done.returncode == 2, (value, done.stdout, done.stderr)
+        assert done.stdout == ""
+        assert "artefact store missing" in done.stderr
+
+
+def test_only_a_github_runner_without_a_store_installs_from_the_index(tmp_path):
+    done = _store_mode(tmp_path, tmp_path / "absent", "true")
+    assert (done.returncode, done.stdout) == (0, "index\n"), done.stderr
+
+
+def test_the_index_install_keeps_the_hashes_and_the_lock_and_is_the_only_other_branch():
+    """No --no-index there, but still --require-hashes on the same lock; the
+    store install is taken whenever the mode is store."""
+
+    code = "\n".join(_code_lines(CHECK)).replace("\\\n", " ")
+    installs = re.findall(r"uv pip install[^\n]*requirements\.txt\"", code)
+    assert len(installs) == 2, installs
+    store, index = installs
+    assert "--no-index" in store.split() and "--no-index" not in index.split()
+    for line in installs:
+        assert "--require-hashes" in line.split()
+        assert line.split()[-1] == '"$EXPORT/docker/requirements.txt"'
+    assert re.search(r'if \[ "\$MODE" = store \]; then\n\s*VIRTUAL_ENV="\$VENV" uv pip install --quiet --no-index', code)
+
+
+def test_the_verify_is_skipped_only_in_index_mode():
+    code = "\n".join(_code_lines(CHECK)).replace("\\\n", " ")
+    block = re.search(r'(?ms)^echo "== artefact store, offline"\n(.*?)^echo "== gitleaks', code).group(1)
+    assert block.lstrip().startswith('if [ "$MODE" = store ]; then')
+    assert block.index('fetch.py" verify') < block.index("verify skipped")
+
+
+def test_the_store_mode_is_decided_before_any_work():
+    code = "\n".join(_code_lines(CHECK))
+    assert code.index('MODE="$(store_mode)"') < code.index('EXPORT="$(mktemp')
