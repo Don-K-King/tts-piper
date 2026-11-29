@@ -4,7 +4,7 @@ Betriebsleitfaden des Dienstes: Abbild, Stimmen, Laufzeitwerte, Routen und Netz.
 
 ## Abbild
 
-- Zwei Varianten aus demselben Code: `Dockerfile.gpu` (CUDA 12.8.1, cuDNN 9, `onnxruntime-gpu`) und `Dockerfile.cpu` (`python:3.11-slim`, `onnxruntime` CPU). Beide starten `python3 /app/piper_server.py`: den HTTP-Server des Pakets `piper-tts[http]` mit denselben Routen, dazu `GET /metrics` und `GET`/`PUT /config/max-loaded-voices`.
+- Zwei Varianten aus demselben Code: `Dockerfile.gpu` (CUDA 12.8.1, cuDNN 9, `onnxruntime-gpu`) und `Dockerfile.cpu` (`python:3.11-slim`, `onnxruntime` CPU). Beide starten `python3 /app/piper_server.py`: den HTTP-Server des Pakets `piper-tts[http]` mit denselben Routen bis auf `GET /all-voices` und `POST /download` (beide `410`, siehe «Offline»), dazu `GET /metrics` und `GET`/`PUT /config/max-loaded-voices`.
 - Der Bau lädt nichts aus dem Internet. Er braucht drei benannte Build-Kontexte:
 
 | Kontext | Inhalt |

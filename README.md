@@ -4,7 +4,7 @@ HTTP-Sprachausgabe auf Basis von [Piper](https://github.com/rhasspy/piper) (`pip
 
 - zwei Varianten: `Dockerfile.gpu` (CUDA 12.8.1, `onnxruntime-gpu`) und `Dockerfile.cpu` (`python:3.11-slim`)
 - Stimmen beim Bau ins Abbild gebacken, kein Download im Bau und im Betrieb
-- die Routen des Pakets unverändert, dazu `GET /metrics` (Prometheus) und `GET`/`PUT /config/max-loaded-voices` (Grenze der geladenen Stimmen)
+- die Routen des Pakets unverändert bis auf `GET /all-voices` und `POST /download`, die `410` antworten (kein Download im Betrieb); dazu `GET /metrics` (Prometheus) und `GET`/`PUT /config/max-loaded-voices` (Grenze der geladenen Stimmen)
 
 ### Bau
 
