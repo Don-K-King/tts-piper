@@ -95,3 +95,23 @@ def test_a_voice_missing_from_the_store_fails_the_build_by_name(dockerfile, tmp_
     done, _ = _run(dockerfile, tmp_path, "all", [], ["a_A-x-medium"])
     assert done.returncode != 0
     assert "a_A-x-medium.onnx is not in the piper-voices context" in done.stderr
+
+
+@pytest.mark.parametrize("dockerfile", DOCKERFILES, ids=lambda p: p.name)
+def test_the_voice_list_comes_from_the_piper_voice_list_context(dockerfile):
+    """The list of voices to bake is not part of this repository: the build
+    passes it as the named context piper-voice-list (one file voices.txt). The
+    empty scratch stage stands in without it, so such a build fails at the COPY
+    naming voices.txt instead of pulling an image."""
+
+    text = dockerfile.read_text(encoding="utf-8")
+    assert "FROM scratch AS piper-voice-list" in text
+    copies = [line for line in text.splitlines() if line.startswith("COPY") and "required-voices.txt" in line]
+    assert copies == ["COPY --from=piper-voice-list voices.txt /app/required-voices.txt"]
+    assert re.search(r"(?m)^\s*PIPER_REQUIRED_VOICES_MANIFEST=/app/required-voices.txt\b", text)
+
+
+def test_the_voice_list_is_not_in_this_repository():
+    assert not (ROOT / "docker" / "required-voices.txt").exists()
+    lines = (ROOT / ".dockerignore").read_text(encoding="utf-8").splitlines()
+    assert "!docker/required-voices.txt" not in lines

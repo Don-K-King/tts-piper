@@ -1,5 +1,5 @@
 {
-  "note": "What both images of this repository carry: the baked voice folder with at least one voice, the startup voice (PIPER_VOICE) at the revision the store pins, the start module, the entrypoint, the voice tool, the voice manifest and the CPU lock.",
+  "note": "What both images of this repository carry: the baked voice folder with at least one voice, the startup voice (PIPER_VOICE) at the revision the store pins, the start module, the entrypoint, the voice tool and the CPU lock. The voice list /app/required-voices.txt is the build's piper-voice-list context and is not pinned here.",
   "entries": [
     {"path": "/opt/baked-voices", "min_count": 2},
     {"path": "/opt/baked-voices/de_DE-thorsten-high.onnx", "sha256": "9df1c43c61149ef9b39e618e2b861fbe41e1fcea9390b2dac62e8761573ea4f1"},
@@ -7,7 +7,6 @@
     {"path": "/app/piper_server.py", "sha256": "a156923dd973f702d232c0a90194860b4387e08e0cc37675236e5ebd5a9d9027"},
     {"path": "/app/entrypoint.sh", "sha256": "7ae1817fdd1c0cf81e623e1475f6e079009068f3f6c422899da86937b8e77711"},
     {"path": "/app/manage_voices.py", "sha256": "47f3baffc5febabd911da6d255d683cc5be14a03b46481f2fea9c00fcbbb7561"},
-    {"path": "/app/required-voices.txt", "sha256": "d566e2b6193860d7864ce5497689de97d20eba2bc3c5be443c7767772ce210e9"},
     {"path": "/tmp/requirements.txt", "sha256": "bec5bc037df40567dad4a4ce42923ad8a9b392ba75739f9743dd579edbbceb02"}
   ]
 }

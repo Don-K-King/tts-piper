@@ -14,6 +14,7 @@
 # the voice bake below).
 FROM scratch AS piper-voices
 FROM scratch AS piper-wheels
+FROM scratch AS piper-voice-list
 
 FROM nvidia/cuda:12.8.1-cudnn-runtime-ubuntu22.04@sha256:17e2934e1fa96152b14f78078bfbafd0f00f391df995dc6c641a720fce1202bb
 
@@ -26,8 +27,8 @@ ARG PIPER_ENABLE_GPU_RUNTIME=1
 # image is self-contained: no volume, no NFS, no voice download at runtime;
 # the service reads /opt/baked-voices only.
 #
-#   all | ALL | "*"   every voice of docker/required-voices.txt (46 voices,
-#                     about 3.3 GB) - the default for production
+#   all | ALL | "*"   every voice of the list in the piper-voice-list context
+#                     (46 voices are about 3.3 GB) - the default
 #   "de_DE-thorsten-high en_GB-cori-high"   a space-separated subset
 #
 # Every voice comes from the piper-voices build context (see the bake step).
@@ -56,7 +57,9 @@ RUN groupadd -g 1000 appuser \
 WORKDIR /app
 
 COPY docker/entrypoint.sh /app/entrypoint.sh
-COPY docker/required-voices.txt /app/required-voices.txt
+# The voice list (one name per line, # comments) is the build's choice, not this
+# repository's: it arrives as the named context piper-voice-list holding voices.txt.
+COPY --from=piper-voice-list voices.txt /app/required-voices.txt
 COPY script/manage_voices.py /app/manage_voices.py
 COPY docker/requirements.txt docker/requirements-gpu.txt /tmp/
 

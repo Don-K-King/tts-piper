@@ -30,7 +30,6 @@ import pytest
 REPO = Path(__file__).resolve().parents[1]
 FETCH = REPO / "tools" / "artifact-store" / "fetch.py"
 MANIFEST = REPO / "tools" / "artifact-store" / "manifest.json"
-VOICE_LIST = REPO / "docker" / "required-voices.txt"
 
 _spec = importlib.util.spec_from_file_location("artifact_store_fetch", FETCH)
 assert _spec and _spec.loader
@@ -45,6 +44,9 @@ MODEL_TARGET_CONTEXTS = {
     "piper-cpu": {"piper-voices", "piper-wheels"},
     "piper-gpu": {"piper-voices", "piper-wheels"},
 }
+# Named contexts the build passes from outside the store: the list of voices to
+# bake (one file voices.txt). The store never feeds them.
+BUILD_CONTEXTS = {"piper-voice-list"}
 # Target -> the wheelhouse item of its piper-wheels context: Dockerfile.gpu runs
 # Ubuntu 22.04's python3 (3.10), Dockerfile.cpu python:3.11-slim.
 WHEEL_ITEMS = {
@@ -108,23 +110,18 @@ def test_each_target_gets_the_wheelhouse_of_its_interpreter_and_the_one_voice_it
     }
 
 
-def _voices() -> list[str]:
-    return [
-        line.strip()
-        for line in VOICE_LIST.read_text(encoding="utf-8").splitlines()
-        if line.strip() and not line.lstrip().startswith("#")
-    ]
+def test_the_store_pins_46_voices_each_with_model_and_config():
+    """The voice list a build bakes comes in as the piper-voice-list context; the
+    store pins the voices it may name, each as a model plus its config. A voice
+    the list names and the store lacks fails the bake by name (voice bake test)."""
 
-
-def test_every_baked_piper_voice_is_in_the_store():
-    """Each voice of the list the images bake has its model and its config pinned."""
-
-    voices = _voices()
     (piper,) = [item for item in _manifest()["items"] if item["name"] == "piper-voices"]
-    paths = {entry["path"] for entry in piper["files"]}
-    assert len(voices) == 46
-    missing = [v for v in voices if f"{v}.onnx" not in paths or f"{v}.onnx.json" not in paths]
-    assert missing == []
+    paths = [entry["path"] for entry in piper["files"]]
+    models = {p.removesuffix(".onnx") for p in paths if p.endswith(".onnx")}
+    configs = {p.removesuffix(".onnx.json") for p in paths if p.endswith(".onnx.json")}
+    assert len(paths) == len(set(paths)) == 92
+    assert models == configs
+    assert len(models) == 46
 
 
 def test_the_piper_voices_stay_at_the_chosen_retrained_state():
@@ -713,8 +710,10 @@ def test_every_store_context_a_dockerfile_mounts_is_exactly_what_its_targets_get
     text = (REPO / key).read_text(encoding="utf-8")
     placeholders = set(re.findall(r"(?im)^FROM scratch AS ([a-z0-9-]+)\s*$", text))
     mounted = set(re.findall(r"(?:--mount=type=bind,from=|COPY --from=)([a-z0-9-]+)(?=[,\s])", text))
-    expected = set().union(*(MODEL_TARGET_CONTEXTS[t] for t in MODEL_DOCKERFILES[key]))
-    assert placeholders == expected, "every store context needs its empty stand-in stage"
+    store = set().union(*(MODEL_TARGET_CONTEXTS[t] for t in MODEL_DOCKERFILES[key]))
+    assert not store & BUILD_CONTEXTS
+    expected = store | BUILD_CONTEXTS
+    assert placeholders == expected, "every named context needs its empty stand-in stage"
     assert mounted == expected
 
 

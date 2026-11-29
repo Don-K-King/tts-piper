@@ -7,13 +7,14 @@
 # ~500 MB). Läuft auf jedem Host ohne NVIDIA-Treiber.
 #
 # Voices are baked at build time from the piper-voices build context, as in
-# the GPU variant. Default: every voice of docker/required-voices.txt.
+# the GPU variant. Default: every voice of the piper-voice-list context.
 # ============================================================================
 
 # Placeholders for the artefact-store contexts (see the package install and
 # the voice bake below).
 FROM scratch AS piper-voices
 FROM scratch AS piper-wheels
+FROM scratch AS piper-voice-list
 
 FROM python:3.11-slim@sha256:07d4824036af339fa1b6ef769cc99d9c10a141769538b52b3b597c84f7a7b535
 
@@ -22,7 +23,7 @@ FROM python:3.11-slim@sha256:07d4824036af339fa1b6ef769cc99d9c10a141769538b52b3b5
 # ----------------------------------------------------------------------------
 # BAKED_VOICES — siehe Dockerfile.gpu für ausführliche Doku.
 #
-#   all | ALL | "*"     → every voice of required-voices.txt (46, ~3.3 GB)
+#   all | ALL | "*"     → every voice of the piper-voice-list context
 #   "de_DE-thorsten-high en_US-amy-medium ..." → einzelne Voices
 #
 # Default für Produktion und Air-Gap-Setups: alle Voices.
@@ -49,7 +50,9 @@ RUN groupadd -g 1000 appuser \
 WORKDIR /app
 
 COPY docker/entrypoint.sh /app/entrypoint.sh
-COPY docker/required-voices.txt /app/required-voices.txt
+# The voice list (one name per line, # comments) is the build's choice, not this
+# repository's: it arrives as the named context piper-voice-list holding voices.txt.
+COPY --from=piper-voice-list voices.txt /app/required-voices.txt
 COPY script/manage_voices.py /app/manage_voices.py
 COPY docker/requirements.txt /tmp/requirements.txt
 
