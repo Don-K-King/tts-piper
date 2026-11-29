@@ -60,8 +60,7 @@ if grep -qE '[0-9]+ skipped' "$EXPORT/.pytest.out"; then
 fi
 
 echo "== ruff"
-# src/ and notebooks/ are upstream training and C++ code the images never copy.
-(cd "$EXPORT" && ruff check --no-cache --extend-exclude src --extend-exclude notebooks .)
+(cd "$EXPORT" && ruff check --no-cache .)
 
 echo "== artefact store, offline"
 env ARTIFACT_STORE="$STORE" https_proxy=http://127.0.0.1:9 http_proxy=http://127.0.0.1:9 \

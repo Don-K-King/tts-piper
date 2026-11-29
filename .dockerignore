@@ -1,6 +1,5 @@
 *
 !VERSION
-!src/cpp/
 !CMakeLists.txt
 !docker/entrypoint.sh
 !docker/piper_server.py
@@ -9,7 +8,6 @@
 !docker/requirements.txt
 !docker/requirements-gpu.txt
 !Dockerfile
-!Dockerfile.cppbuild
 !script/manage_voices.py
 # The artefact store reaches a build only as named contexts, never in the context
 artifact-store

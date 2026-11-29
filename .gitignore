@@ -22,7 +22,7 @@ htmlcov
 lightning_logs/
 
 .env
-client.env
+*.env
 docker/piper/voices/*
 !docker/piper/voices/.gitignore
 
