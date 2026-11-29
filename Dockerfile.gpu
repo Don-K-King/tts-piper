@@ -109,8 +109,8 @@ RUN chown -R appuser:appuser /home/appuser /app
 
 # After the voice bake on purpose: a change to the start module must not re-download the
 # voices. The check fails the build when a piper-tts bump removed what the module hooks into.
-COPY docker/client_piper_server.py /app/client_piper_server.py
-RUN python3 -c "import sys, client_piper_server as m; sys.exit(m.package_shape_problem())"
+COPY docker/piper_server.py /app/piper_server.py
+RUN python3 -c "import sys, piper_server as m; sys.exit(m.package_shape_problem())"
 
 USER appuser
 

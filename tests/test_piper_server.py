@@ -1,4 +1,4 @@
-"""docker/client_piper_server.py against the real piper-tts[http] package.
+"""docker/piper_server.py against the real piper-tts[http] package.
 
 Only the voice is stubbed: PiperVoice.load returns a real PiperVoice whose onnxruntime session is
 a fake that yields 0.5 s of silence per sentence, so the package's own view, phonemizer (text
@@ -23,11 +23,11 @@ from piper import PiperVoice
 from piper.config import PiperConfig
 from prometheus_client.parser import text_string_to_metric_families
 
-WRAPPER_PATH = Path(__file__).resolve().parents[1] / "docker" / "client_piper_server.py"
+WRAPPER_PATH = Path(__file__).resolve().parents[1] / "docker" / "piper_server.py"
 # The metrics contract of this service; a missing file fails the contract case, never skips it.
 CONTRACT_FIXTURE = Path(__file__).resolve().parents[1] / "contract" / "metrics.txt"
 
-VOICE = "client-test-voice"
+VOICE = "test-voice"
 SAMPLE_RATE = 16000
 SENTENCE_SECONDS = 0.5
 VOICE_CONFIG = {
@@ -42,7 +42,7 @@ CARD_UUID = "GPU-8f1c2d3e-4b5a-6978-8a9b-0c1d2e3f4a5b"
 
 
 def _load_wrapper():
-    spec = importlib.util.spec_from_file_location("client_piper_server", WRAPPER_PATH)
+    spec = importlib.util.spec_from_file_location("piper_server", WRAPPER_PATH)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -172,7 +172,7 @@ def test_wrapper_imports_package_app_and_adds_metrics_route(voice_state, monkeyp
     voice_state["on_load"] = voice_load_takes_gpu_memory
     monkeypatch.setattr(server.GpuReader, "load", staticmethod(lambda: (nvml, None)))
     argv = _argv(voice_state, "--host", "127.0.0.1", "--port", "5099")
-    monkeypatch.setattr(sys, "argv", ["/app/client_piper_server.py", *argv])
+    monkeypatch.setattr(sys, "argv", ["/app/piper_server.py", *argv])
 
     assert server.package_shape_problem() is None
     server.main()
@@ -183,7 +183,7 @@ def test_wrapper_imports_package_app_and_adds_metrics_route(voice_state, monkeyp
     assert (args, kwargs) == ((), {"host": "127.0.0.1", "port": 5099})
     assert isinstance(app, flask.Flask) and app.import_name == "piper.http_server"
     assert piper_http_server.Flask is flask.Flask
-    assert sys.argv == ["/app/client_piper_server.py", *argv]
+    assert sys.argv == ["/app/piper_server.py", *argv]
 
     response = app.test_client().get("/metrics")
     assert response.status_code == 200
@@ -205,7 +205,7 @@ def test_wrapper_imports_package_app_and_adds_metrics_route(voice_state, monkeyp
     voice_state["on_load"] = None
     missing = (None, "ModuleNotFoundError: No module named 'pynvml'")
     monkeypatch.setattr(server.GpuReader, "load", staticmethod(lambda: missing))
-    with caplog.at_level(logging.INFO, logger="client_piper_server"):
+    with caplog.at_level(logging.INFO, logger="piper_server"):
         server.main()
     assert "NVML unavailable" in caplog.text
     names = {name for name, _ in _sample_values(
@@ -217,6 +217,7 @@ def test_wrapper_imports_package_app_and_adds_metrics_route(voice_state, monkeyp
 
 def test_synthesis_call_is_timed_and_counted(voice_state, cgroup_root):
     app, metrics = _instrumented(voice_state, cgroup_root)
+    assert getattr(PiperVoice.synthesize, "synthesis_timed", False)
     during_synthesis = []
     voice_state["on_run"] = lambda: during_synthesis.append(
         (_value(metrics, "client_tts_inflight"), _value(metrics, "client_tts_queue_depth"))
@@ -268,11 +269,11 @@ def test_original_routes_unchanged(voice_state, cgroup_root):
     plain, _, _ = server.capture_package_app(_argv(voice_state))
     wrapped, _ = _instrumented(voice_state, cgroup_root)
 
-    metrics_rule = ("/metrics", ("GET", "HEAD", "OPTIONS"), "client_metrics")
+    metrics_rule = ("/metrics", ("GET", "HEAD", "OPTIONS"), "service_metrics")
     config_rule = (
         "/config/max-loaded-voices",
         ("GET", "HEAD", "OPTIONS", "PUT"),
-        "client_max_loaded_voices",
+        "max_loaded_voices",
     )
     assert _rules(wrapped) - _rules(plain) == {metrics_rule, config_rule}
     assert _rules(plain) <= _rules(wrapped)
@@ -433,7 +434,7 @@ def test_main_reads_cap_from_env(voice_state, monkeypatch):
     server.main()
     got = served[0].test_client().get("/config/max-loaded-voices").get_json()
     assert got["max_loaded_voices"] == 7
-    assert getattr(server.piper_voice.onnxruntime, "client_arena", False)
+    assert getattr(server.piper_voice.onnxruntime, "arena_options_wrapper", False)
 
 
 def test_cuda_sessions_get_arena_options():

@@ -57,7 +57,7 @@ case "${USE_CUDA,,}" in
         ;;
 esac
 
-# client_piper_server.py closes GET /all-voices and POST /download in every case; this
+# piper_server.py closes GET /all-voices and POST /download in every case; this
 # variable cannot switch downloads on.
 if [ "${STRICT_LOCAL_ONLY,,}" != "true" ] && [ "${STRICT_LOCAL_ONLY}" != "1" ]; then
     echo "[piper-entrypoint] PIPER_STRICT_LOCAL_ONLY='${STRICT_LOCAL_ONLY}' is ignored: only baked voices are served, nothing is downloaded" >&2
@@ -66,7 +66,7 @@ fi
 echo "[piper-entrypoint] starting voice='${VOICE}' port=${PORT} data_dir=${DATA_DIR} cuda='${CUDA_FLAG:---cpu}' providers='${AVAILABLE_PROVIDERS}'"
 
 cmd=(
-    python3 /app/client_piper_server.py
+    python3 /app/piper_server.py
     --model "${VOICE}"
     --host "${HOST}"
     --port "${PORT}"

@@ -1,11 +1,11 @@
-"""client start module of the Piper image: piper-tts's own HTTP server plus GET /metrics.
+"""Start module of the Piper image: piper-tts's own HTTP server plus GET /metrics.
 
 piper-tts 1.3.0 (measured 2026-09-19) builds its Flask app inside piper.http_server.main() and
 ends that function in app.run(): there is no module-level app to import. main() therefore runs
 here unchanged on the same argv, with only the Flask class it instantiates swapped for one whose
 run() hands the finished app back; this module instruments that app and serves it with exactly
-the arguments main() passed. Family names, types and HELP texts are the contract the client
-metrics sampler reads (the caller's contract fixture).
+the arguments main() passed. Family names, types and HELP texts are the service contract
+(contract/metrics.txt) that metric clients read by name.
 
 The package keeps every voice it ever loaded in main()'s local dict `loaded_voices`, one CUDA
 onnxruntime session each, forever (measured 2026-11-07: 49 voices filled a 32 GB card). The
@@ -46,14 +46,14 @@ from prometheus_client import (
 from prometheus_client.core import CounterMetricFamily, GaugeMetricFamily
 from prometheus_client.exposition import CONTENT_TYPE_PLAIN_0_0_4
 
-_LOGGER = logging.getLogger("client_piper_server")
+_LOGGER = logging.getLogger("piper_server")
 
 # Endpoint (view function name) of POST / in piper.http_server 1.3.0 - the synthesis route.
 SYNTH_ENDPOINT = "app_synthesize"
 METRICS_PATH = "/metrics"
-METRICS_ENDPOINT = "client_metrics"
+METRICS_ENDPOINT = "service_metrics"
 CONFIG_PATH = "/config/max-loaded-voices"
-CONFIG_ENDPOINT = "client_max_loaded_voices"
+CONFIG_ENDPOINT = "max_loaded_voices"
 MAX_VOICES_ENV = "PIPER_MAX_LOADED_VOICES"
 DEFAULT_MAX_VOICES = 5
 # Names of piper.http_server.main()'s closure cells this module reads or replaces.
@@ -62,10 +62,10 @@ DEFAULT_VOICE_CELL = "default_model_id"
 # Without it the CUDA EP arena grows in powers of two; a voice of ~60 MB then reserves far more.
 CUDA_ARENA_OPTIONS = {"arena_extend_strategy": "kSameAsRequested"}
 CGROUP_ROOT = "/sys/fs/cgroup"
-# Tops out at 30 s, the time the caller allows one Piper segment.
+# Tops out at 30 s, the request timeout a client allows one synthesis segment.
 REQUEST_BUCKETS = (0.1, 0.25, 0.5, 1.0, 2.5, 5.0, 10.0, 30.0)
 
-# The contract has no *_created samples; the backend would ignore them, they only cost bytes.
+# The contract has no *_created samples; clients ignore them, they only cost bytes.
 disable_created_metrics()
 
 _ACTIVE = threading.local()
@@ -385,14 +385,14 @@ def _timed_synthesize(synthesize):
             if close is not None:
                 close()
 
-    timed.client_timed = True
+    timed.synthesis_timed = True
     return timed
 
 
 def _install_synthesis_timer():
     """Class-level, once per process: the package loads every voice through the static
     PiperVoice.load(), which builds a plain PiperVoice, so no subclass could reach them."""
-    if not getattr(PiperVoice.synthesize, "client_timed", False):
+    if not getattr(PiperVoice.synthesize, "synthesis_timed", False):
         PiperVoice.synthesize = _timed_synthesize(PiperVoice.synthesize)
 
 
@@ -505,7 +505,7 @@ class _OnnxruntimeWithArenaOptions:
     """Stands in for the onnxruntime module inside piper.voice: every CUDA provider entry
     PiperVoice.load() builds gets CUDA_ARENA_OPTIONS added; all else is onnxruntime itself."""
 
-    client_arena = True
+    arena_options_wrapper = True
 
     def __init__(self, ort):
         self._ort = ort
@@ -532,7 +532,7 @@ def _with_arena_options(provider):
 
 
 def _install_arena_options():
-    if not getattr(piper_voice.onnxruntime, "client_arena", False):
+    if not getattr(piper_voice.onnxruntime, "arena_options_wrapper", False):
         piper_voice.onnxruntime = _OnnxruntimeWithArenaOptions(piper_voice.onnxruntime)
 
 
@@ -704,7 +704,7 @@ def instrument(app, metrics, cap=DEFAULT_MAX_VOICES):
 
 
 def not_a_metrics_scrape(record):
-    """werkzeug access-log filter: one line per sampler scrape would drown the synthesis lines."""
+    """werkzeug access-log filter: one line per metrics scrape would drown the synthesis lines."""
     return '"GET /metrics' not in record.getMessage()
 
 

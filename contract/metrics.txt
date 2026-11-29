@@ -1,5 +1,5 @@
 # client /metrics contract - Piper TTS image (service client-piper-tts), served by the
-# wrapper module client_piper_server.py around the piper-tts[http] Flask app.
+# wrapper module piper_server.py around the piper-tts[http] Flask app.
 # A metrics sampler of the caller scrapes this route at its own
 # interval and reads the families below BY NAME.
 # The contract is the set of family names, their TYPE and their unit. Values and
