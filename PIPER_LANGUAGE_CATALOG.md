@@ -12,8 +12,6 @@ Qualitaetsstufen auf.
   `https://huggingface.co/rhasspy/piper-voices/raw/main/voices.json`
 - Offizielle Sprachuebersicht:
   `https://github.com/rhasspy/piper/blob/master/VOICES.md`
-- Vergleich mit Client:
-  [PIPER_CLIENT_LANGUAGE_COMPARISON.md](PIPER_CLIENT_LANGUAGE_COMPARISON.md)
 
 ## Qualitaetsstufen
 
@@ -28,13 +26,7 @@ Qualitaetsstufen auf.
 - Offizielle Sprachcodes: 49
 - Verteilung der Qualitaetslabels:
   `high=10`, `medium=109`, `low=26`, `x_low=13`
-- Tatsaechlich lokal vorhanden in `./docker/piper/voices`:
-  158 `.onnx`-Voices in 49 Sprachcodes
-- Lokales Pflicht-Manifest in diesem Repo: 157 aufloesbare Voices
-- Abweichung im Pflicht-Manifest:
-  `no_NO-nvcc-medium` ist upstream gelistet, liefert derzeit aber `404`
-- Zusaetzliche lokale Voice ausserhalb des offiziellen Katalogs:
-  `tr_TR-fahrettin-medium`
+- `no_NO-nvcc-medium` ist upstream gelistet, lieferte beim Stand oben aber `404`
 
 ## Sprachliste
 
