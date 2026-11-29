@@ -41,7 +41,6 @@ _spec.loader.exec_module(pin_images)
 EXPECTED = {
     "Dockerfile.cpu",
     "Dockerfile.gpu",
-    "docker/piper-downloader/Dockerfile",
 }
 DIGEST_REF = re.compile(r"^[a-z0-9][a-z0-9./_-]*(:[0-9]+)?(/[a-z0-9._/-]+)?:[\w][\w.-]*@sha256:[0-9a-f]{64}$")
 

@@ -1,9 +1,7 @@
 *
 !VERSION
-!CMakeLists.txt
 !docker/entrypoint.sh
 !docker/piper_server.py
-!docker/piper-downloader/Dockerfile
 !docker/required-voices.txt
 !docker/requirements.txt
 !docker/requirements-gpu.txt

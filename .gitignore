@@ -23,8 +23,6 @@ lightning_logs/
 
 .env
 *.env
-docker/piper/voices/*
-!docker/piper/voices/.gitignore
 
 # Artefact store: voices and wheels the images bake, fetched once, never pushed
 /artifact-store/
