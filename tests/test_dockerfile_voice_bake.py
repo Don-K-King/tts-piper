@@ -1,4 +1,4 @@
-"""The image bakes its voices from client's artefact store and never downloads.
+"""The image bakes its voices from the artefact store and never downloads.
 
 The bake step's shell is lifted out of each Dockerfile and run against a
 temporary store, so the test proves the script itself, not only its wording.
@@ -115,3 +115,15 @@ def test_the_voice_list_is_not_in_this_repository():
     assert not (ROOT / "docker" / "required-voices.txt").exists()
     lines = (ROOT / ".dockerignore").read_text(encoding="utf-8").splitlines()
     assert "!docker/required-voices.txt" not in lines
+
+
+@pytest.mark.parametrize("dockerfile", DOCKERFILES, ids=lambda p: p.name)
+def test_build_errors_name_the_context_not_who_fills_it(dockerfile):
+    """A failing build names the named context it lacks; which tool or build
+    system fills that context is not this repository's business."""
+
+    errors = [line for line in dockerfile.read_text(encoding="utf-8").splitlines() if "ERROR" in line]
+    assert errors, f"{dockerfile.name}: no build error text found"
+    for line in errors:
+        assert re.search(r"\bpiper-(voices|wheels)\b", line), line
+        assert not re.search(r"\.sh\b|\.py\b|manifest\.json|deployment/", line), line

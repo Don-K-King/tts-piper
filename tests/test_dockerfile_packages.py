@@ -1,10 +1,10 @@
-"""The images install their Python packages from locks out of client's artefact store.
+"""The images install their Python packages from hashed locks out of the artefact store.
 
 Neither image reaches PyPI: every ``pip install`` reads a hashed lock from
-docker/ with ``--no-index`` against the piper-wheels context, which client's
-tools/artifact-store/lock-piper.sh fills with one wheel per locked package.
-client's gate checks the wheelhouse against these locks; this file checks the
-Dockerfiles and the locks themselves. Dependency-free: pytest only.
+docker/ with ``--no-index`` against the piper-wheels context, one wheel per
+locked package (tools/artifact-store/lock-piper.sh compiles the locks).
+tests/test_python_locks.py checks the wheelhouse against these locks; this file
+checks the Dockerfiles and the locks themselves. Dependency-free: pytest only.
 """
 
 from __future__ import annotations

@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1.7@sha256:a57df69d0ea827fb7266491f2813635de6f17269be881f696fbfdf2d83dda33e
 # ============================================================================
-# client-piper-gpu
+# piper-gpu
 # ----------------------------------------------------------------------------
 # GPU-Variante: CUDA 12.8.1 + cuDNN 9 + onnxruntime-gpu 1.23.2. Unterstützt
 # alle modernen NVIDIA-Generationen (Turing/Ampere/Hopper/Blackwell — RTX
@@ -63,14 +63,14 @@ COPY --from=piper-voice-list voices.txt /app/required-voices.txt
 COPY script/manage_voices.py /app/manage_voices.py
 COPY docker/requirements.txt docker/requirements-gpu.txt /tmp/
 
-# Python packages from client's artefact store, never from an index: the
-# context piper-wheels holds one wheel per package of the two locks, which
-# client's tools/artifact-store/lock-piper.sh compiles. onnxruntime-gpu
+# Python packages from the named context piper-wheels, never from an index:
+# one wheel per package of the two hashed locks, which
+# tools/artifact-store/lock-piper.sh compiles. onnxruntime-gpu
 # replaces the CPU onnxruntime piper-tts pulls in (same module directory, so
 # the uninstall comes first); nvidia-ml-py comes with it for the /metrics card.
 RUN --mount=type=bind,from=piper-wheels,target=/wheels \
     test -n "$(find /wheels -maxdepth 1 -name '*.whl' -print -quit)" || { \
-        echo "ERROR: build context piper-wheels is empty - build through the build engine (fetch.py contexts <target>)"; \
+        echo "ERROR: build context piper-wheels is empty - pass the wheels of the hashed locks in docker/ as the named context piper-wheels"; \
         exit 1; }; \
     chmod +x /app/entrypoint.sh /app/manage_voices.py \
     && python3 -m pip install --no-cache-dir --no-index --find-links /wheels --require-hashes -r /tmp/requirements.txt \
@@ -80,11 +80,10 @@ RUN --mount=type=bind,from=piper-wheels,target=/wheels \
     fi \
     && mkdir -p /home/appuser/.cache/piper /opt/baked-voices
 
-# Voice bake from the artefact store - no download in the build. The
-# caller's build engine
-# passes the named build context piper-voices: the flat folder of .onnx and
-# .onnx.json files that tools/artifact-store/fetch.py fetched once from
-# rhasspy/piper-voices at a pinned commit and verified by sha256. The empty
+# Voice bake from the named build context piper-voices - no download in the
+# build: the flat folder of .onnx and .onnx.json files, fetched once from
+# rhasspy/piper-voices at a pinned commit and verified by sha256 (the item
+# piper-voices of tools/artifact-store/manifest.json). The empty
 # scratch stage at the top stands in when a build runs without it, so such a
 # build stops here naming the missing file instead of pulling an image.
 # The chown runs in the same layer: a separate chown layer would store every
@@ -98,7 +97,7 @@ RUN --mount=type=bind,from=piper-voices,target=/store/voices /bin/bash -c 'set -
         for v in ${VOICES}; do \
             for f in "${v}.onnx" "${v}.onnx.json"; do \
                 if [ ! -f "/store/voices/${f}" ]; then \
-                    echo "[piper-build] ERROR: ${f} is not in the piper-voices context - build through the build engine, and pin a new voice in the caller's artefact manifest" >&2; \
+                    echo "[piper-build] ERROR: ${f} is not in the piper-voices context - the context must hold the .onnx and .onnx.json of every voice the list names" >&2; \
                     exit 1; \
                 fi; \
                 cp "/store/voices/${f}" /opt/baked-voices/; \
