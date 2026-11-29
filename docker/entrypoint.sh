@@ -10,10 +10,9 @@ STRICT_LOCAL_ONLY="${PIPER_STRICT_LOCAL_ONLY:-true}"
 VERIFY_ALL_VOICES="${PIPER_VERIFY_ALL_VOICES:-false}"
 REQUIRED_VOICES_MANIFEST="${PIPER_REQUIRED_VOICES_MANIFEST:-/app/required-voices.txt}"
 
-# DATA_DIR ist normalerweise /opt/baked-voices (read-only aus dem Image-Layer)
-# und enthält die beim Build gebakenen Voices. Wenn der Betreiber zur Laufzeit
-# zusätzliche Voices über ein Volume mounten will, kann er DATA_DIR
-# überschreiben — das Verzeichnis wird dann hier (best-effort) erzeugt.
+# DATA_DIR is normally /opt/baked-voices (read-only image layer) holding the
+# voices baked at build time. A deployment that mounts further voices from a
+# volume points DATA_DIR there; the folder is created here, best effort.
 mkdir -p "${DATA_DIR}" 2>/dev/null || true
 
 if [ "${VERIFY_ALL_VOICES,,}" = "true" ] || [ "${VERIFY_ALL_VOICES}" = "1" ]; then

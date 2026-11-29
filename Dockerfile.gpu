@@ -2,16 +2,15 @@
 # ============================================================================
 # piper-gpu
 # ----------------------------------------------------------------------------
-# GPU-Variante: CUDA 12.8.1 + cuDNN 9 + onnxruntime-gpu 1.23.2. Unterstützt
-# alle modernen NVIDIA-Generationen (Turing/Ampere/Hopper/Blackwell — RTX
-# PRO 6000 inklusive).
+# GPU variant: CUDA 12.8.1 + cuDNN 9 + onnxruntime-gpu 1.23.2, for current
+# NVIDIA generations (Turing, Ampere, Hopper, Blackwell incl. RTX PRO 6000).
 #
-# Für CPU-only Hosts ist die CPU-Variante (Dockerfile.cpu) deutlich
-# schlanker (~250 MB Base statt ~3 GB CUDA + 50 MB onnxruntime statt ~500 MB
-# onnxruntime-gpu).
+# On CPU-only hosts the CPU variant (Dockerfile.cpu) is much smaller (about
+# 250 MB of base instead of about 3 GB of CUDA, 50 MB onnxruntime instead of
+# about 500 MB onnxruntime-gpu).
 # ============================================================================
-# Placeholders for the artefact-store contexts (see the package install and
-# the voice bake below).
+# Placeholders for the named build contexts (see the voice list, the package
+# install and the voice bake below).
 FROM scratch AS piper-voices
 FROM scratch AS piper-wheels
 FROM scratch AS piper-voice-list
@@ -120,8 +119,7 @@ USER appuser
 # has to resolve that name against THIS image's /etc/passwd before it can run
 # anything, which is the identical lookup the runtime performs when the
 # container starts. An image that reaches the registry without the entry
-# therefore fails HERE, in the build, instead of at its first
-# deployment. Measured 2026-09-07: a pushed image declared `USER appuser` over
+# therefore fails HERE, in the build, instead of at its first deployment. Measured 2026-09-07: a pushed image declared `USER appuser` over
 # a passwd file that carried no such line, and every `docker compose up` died
 # with "unable to find user appuser: no matching entries in passwd file" while
 # this recipe looked - and was - completely intact.

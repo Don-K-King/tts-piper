@@ -2,16 +2,16 @@
 # ============================================================================
 # piper-cpu
 # ----------------------------------------------------------------------------
-# CPU-Variante: python:3.11-slim Base. Schlankes Image (~250 MB Base statt
-# ~3 GB CUDA), nutzt onnxruntime CPU statt onnxruntime-gpu (~50 MB statt
-# ~500 MB). Läuft auf jedem Host ohne NVIDIA-Treiber.
+# CPU variant on python:3.11-slim: about 250 MB of base instead of about 3 GB
+# of CUDA, onnxruntime CPU instead of onnxruntime-gpu (about 50 MB instead of
+# about 500 MB). Runs on any host without an NVIDIA driver.
 #
 # Voices are baked at build time from the piper-voices build context, as in
 # the GPU variant. Default: every voice of the piper-voice-list context.
 # ============================================================================
 
-# Placeholders for the artefact-store contexts (see the package install and
-# the voice bake below).
+# Placeholders for the named build contexts (see the voice list, the package
+# install and the voice bake below).
 FROM scratch AS piper-voices
 FROM scratch AS piper-wheels
 FROM scratch AS piper-voice-list
@@ -21,12 +21,10 @@ FROM python:3.11-slim@sha256:07d4824036af339fa1b6ef769cc99d9c10a141769538b52b3b5
 # The package releases (piper-tts, numpy) live in docker/requirements.in.
 
 # ----------------------------------------------------------------------------
-# BAKED_VOICES — siehe Dockerfile.gpu für ausführliche Doku.
+# BAKED_VOICES - see Dockerfile.gpu for the full description.
 #
-#   all | ALL | "*"     → every voice of the piper-voice-list context
-#   "de_DE-thorsten-high en_US-amy-medium ..." → einzelne Voices
-#
-# Default für Produktion und Air-Gap-Setups: alle Voices.
+#   all | ALL | "*"     every voice of the piper-voice-list context (default)
+#   "de_DE-thorsten-high en_US-amy-medium ..."   a space-separated subset
 # ----------------------------------------------------------------------------
 ARG BAKED_VOICES="all"
 
@@ -107,8 +105,7 @@ USER appuser
 # has to resolve that name against THIS image's /etc/passwd before it can run
 # anything, which is the identical lookup the runtime performs when the
 # container starts. An image that reaches the registry without the entry
-# therefore fails HERE, in the build, instead of at its first
-# deployment. Measured 2026-09-07: a pushed image declared `USER appuser` over
+# therefore fails HERE, in the build, instead of at its first deployment. Measured 2026-09-07: a pushed image declared `USER appuser` over
 # a passwd file that carried no such line, and every `docker compose up` died
 # with "unable to find user appuser: no matching entries in passwd file" while
 # this recipe looked - and was - completely intact.
