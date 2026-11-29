@@ -141,20 +141,20 @@ class GpuReader:
             cards.append(
                 {
                     "uuid": uuid,
-                    "client_gpu_utilization_percent": None if util is None else util.gpu,
-                    "client_gpu_memory_used_bytes": None if memory is None else memory.used,
-                    "client_gpu_memory_total_bytes": None if memory is None else memory.total,
-                    "client_gpu_temperature_celsius": temperature,
+                    "gpu_utilization_percent": None if util is None else util.gpu,
+                    "gpu_memory_used_bytes": None if memory is None else memory.used,
+                    "gpu_memory_total_bytes": None if memory is None else memory.total,
+                    "gpu_temperature_celsius": temperature,
                 }
             )
         return cards
 
 
 _GPU_CARD_HELP = {
-    "client_gpu_utilization_percent": "Card utilization 0-100 per GPU, nvmlDeviceGetUtilizationRates().gpu.",
-    "client_gpu_memory_used_bytes": "Card memory used per GPU, nvmlDeviceGetMemoryInfo().used.",
-    "client_gpu_memory_total_bytes": "Card memory total per GPU, nvmlDeviceGetMemoryInfo().total.",
-    "client_gpu_temperature_celsius": "Card temperature per GPU, nvmlDeviceGetTemperature(NVML_TEMPERATURE_GPU).",
+    "gpu_utilization_percent": "Card utilization 0-100 per GPU, nvmlDeviceGetUtilizationRates().gpu.",
+    "gpu_memory_used_bytes": "Card memory used per GPU, nvmlDeviceGetMemoryInfo().used.",
+    "gpu_memory_total_bytes": "Card memory total per GPU, nvmlDeviceGetMemoryInfo().total.",
+    "gpu_temperature_celsius": "Card temperature per GPU, nvmlDeviceGetTemperature(NVML_TEMPERATURE_GPU).",
 }
 
 
@@ -168,7 +168,7 @@ class _GpuCollector:
         delta = self._metrics.startup_delta_bytes
         if delta is not None:
             yield GaugeMetricFamily(
-                "client_tts_gpu_memory_startup_delta_bytes",
+                "tts_gpu_memory_startup_delta_bytes",
                 "GPU memory used after the voice load minus before it, measured once.",
                 value=delta,
             )
@@ -202,18 +202,18 @@ class _CgroupCollector:
         usec = _cpu_usage_usec(self._read("cpu.stat"))
         if usec is not None:
             yield CounterMetricFamily(
-                "client_cgroup_cpu_seconds",
+                "cgroup_cpu_seconds",
                 "CPU seconds of the container, usage_usec of /sys/fs/cgroup/cpu.stat divided by 1e6.",
                 value=usec / 1e6,
             )
         for name, filename, text in (
             (
-                "client_cgroup_memory_bytes",
+                "cgroup_memory_bytes",
                 "memory.current",
                 "Memory of the container now, /sys/fs/cgroup/memory.current.",
             ),
             (
-                "client_cgroup_memory_peak_bytes",
+                "cgroup_memory_peak_bytes",
                 "memory.peak",
                 "Highest memory of the container, /sys/fs/cgroup/memory.peak.",
             ),
@@ -245,43 +245,43 @@ class PiperMetrics:
         registry = CollectorRegistry()
         self.registry = registry
         self.requests = Counter(
-            "client_tts_requests",
+            "tts_requests",
             "Synthesis requests answered, successful or not.",
             registry=registry,
         )
         self.errors = Counter(
-            "client_tts_errors",
+            "tts_errors",
             "Synthesis requests answered with an error status.",
             registry=registry,
         )
         self.inflight = Gauge(
-            "client_tts_inflight",
+            "tts_inflight",
             "Synthesis requests accepted and not yet answered.",
             registry=registry,
         )
         self.queue_depth = Gauge(
-            "client_tts_queue_depth",
+            "tts_queue_depth",
             "Requests accepted but not yet synthesizing (inflight minus the ones synthesizing).",
             registry=registry,
         )
         self.request_seconds = Histogram(
-            "client_tts_request_seconds",
+            "tts_request_seconds",
             "Wall time per synthesis request, request read to response.",
             buckets=REQUEST_BUCKETS,
             registry=registry,
         )
         self.audio_seconds = Counter(
-            "client_tts_audio_seconds",
+            "tts_audio_seconds",
             "Seconds of audio produced (frames of the WAV divided by its rate).",
             registry=registry,
         )
         self.synthesis_seconds = Counter(
-            "client_tts_synthesis_seconds",
+            "tts_synthesis_seconds",
             "Wall seconds spent inside the synthesis call.",
             registry=registry,
         )
         self.gpu_seconds = Counter(
-            "client_tts_gpu_seconds",
+            "tts_gpu_seconds",
             "Synthesis seconds while onnxruntime runs on a GPU; stays 0 on the CPU variant.",
             registry=registry,
         )

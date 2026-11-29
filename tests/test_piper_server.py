@@ -39,6 +39,10 @@ VOICE_CONFIG = {
     "phoneme_id_map": {c: [i] for i, c in enumerate("^_$ abcdefghijklmnopqrstuvwxyz")},
 }
 CARD_UUID = "GPU-8f1c2d3e-4b5a-6978-8a9b-0c1d2e3f4a5b"
+# Prefixes of the contract families (synthesis, card, container) and of the
+# voice-cache families the start module adds outside the contract.
+SERVICE_PREFIXES = ("tts_", "gpu_", "cgroup_")
+VOICE_CACHE_PREFIXES = ("piper_",)
 
 
 def _load_wrapper():
@@ -189,9 +193,9 @@ def test_wrapper_imports_package_app_and_adds_metrics_route(voice_state, monkeyp
     assert response.status_code == 200
     assert response.content_type.startswith("text/plain; version=0.0.4")
     values = _sample_values(response.get_data(as_text=True))
-    assert values[("client_tts_requests_total", ())] == 0
-    assert values[("client_tts_gpu_memory_startup_delta_bytes", ())] == 536_870_912
-    assert values[("client_gpu_memory_used_bytes", (("uuid", CARD_UUID),))] == nvml.used
+    assert values[("tts_requests_total", ())] == 0
+    assert values[("tts_gpu_memory_startup_delta_bytes", ())] == 536_870_912
+    assert values[("gpu_memory_used_bytes", (("uuid", CARD_UUID),))] == nvml.used
 
     def access_line(request_line):
         args = (request_line, "200", "-")
@@ -211,8 +215,8 @@ def test_wrapper_imports_package_app_and_adds_metrics_route(voice_state, monkeyp
     names = {name for name, _ in _sample_values(
         served[0][0].test_client().get("/metrics").get_data(as_text=True)
     )}
-    assert "client_tts_requests_total" in names
-    assert not {n for n in names if n.startswith("client_gpu_") or "startup_delta" in n}
+    assert "tts_requests_total" in names
+    assert not {n for n in names if n.startswith("gpu_") or "startup_delta" in n}
 
 
 def test_synthesis_call_is_timed_and_counted(voice_state, cgroup_root):
@@ -220,7 +224,7 @@ def test_synthesis_call_is_timed_and_counted(voice_state, cgroup_root):
     assert getattr(PiperVoice.synthesize, "synthesis_timed", False)
     during_synthesis = []
     voice_state["on_run"] = lambda: during_synthesis.append(
-        (_value(metrics, "client_tts_inflight"), _value(metrics, "client_tts_queue_depth"))
+        (_value(metrics, "tts_inflight"), _value(metrics, "tts_queue_depth"))
     )
     client = app.test_client()
 
@@ -229,40 +233,40 @@ def test_synthesis_call_is_timed_and_counted(voice_state, cgroup_root):
     with wave.open(io.BytesIO(response.get_data()), "rb") as wav:
         assert wav.getnframes() / wav.getframerate() == SENTENCE_SECONDS
     assert during_synthesis == [(1.0, 0.0)]
-    assert _value(metrics, "client_tts_requests_total") == 1
-    assert _value(metrics, "client_tts_errors_total") == 0
-    assert _value(metrics, "client_tts_request_seconds_count") == 1
-    synthesis = _value(metrics, "client_tts_synthesis_seconds_total")
-    assert 0 < synthesis <= _value(metrics, "client_tts_request_seconds_sum")
-    assert _value(metrics, "client_tts_audio_seconds_total") == SENTENCE_SECONDS
-    assert _value(metrics, "client_tts_gpu_seconds_total") == 0
-    assert _value(metrics, "client_tts_inflight") == 0
-    assert _value(metrics, "client_tts_queue_depth") == 0
+    assert _value(metrics, "tts_requests_total") == 1
+    assert _value(metrics, "tts_errors_total") == 0
+    assert _value(metrics, "tts_request_seconds_count") == 1
+    synthesis = _value(metrics, "tts_synthesis_seconds_total")
+    assert 0 < synthesis <= _value(metrics, "tts_request_seconds_sum")
+    assert _value(metrics, "tts_audio_seconds_total") == SENTENCE_SECONDS
+    assert _value(metrics, "tts_gpu_seconds_total") == 0
+    assert _value(metrics, "tts_inflight") == 0
+    assert _value(metrics, "tts_queue_depth") == 0
 
     # The package answers an empty text with 500 before any synthesis.
     response = client.post("/", data=json.dumps({"text": "  "}))
     assert response.status_code == 500
-    assert _value(metrics, "client_tts_requests_total") == 2
-    assert _value(metrics, "client_tts_errors_total") == 1
-    assert _value(metrics, "client_tts_request_seconds_count") == 2
-    assert _value(metrics, "client_tts_synthesis_seconds_total") == synthesis
-    assert _value(metrics, "client_tts_audio_seconds_total") == SENTENCE_SECONDS
-    assert _value(metrics, "client_tts_inflight") == 0
-    assert _value(metrics, "client_tts_queue_depth") == 0
+    assert _value(metrics, "tts_requests_total") == 2
+    assert _value(metrics, "tts_errors_total") == 1
+    assert _value(metrics, "tts_request_seconds_count") == 2
+    assert _value(metrics, "tts_synthesis_seconds_total") == synthesis
+    assert _value(metrics, "tts_audio_seconds_total") == SENTENCE_SECONDS
+    assert _value(metrics, "tts_inflight") == 0
+    assert _value(metrics, "tts_queue_depth") == 0
 
     # Synthesis outside a request (the class-level timer is process-wide) counts nothing.
     voice = PiperVoice.load(voice_state["dir"] / f"{VOICE}.onnx")
     assert len(list(voice.synthesize("hallo"))) == 1
-    assert _value(metrics, "client_tts_synthesis_seconds_total") == synthesis
+    assert _value(metrics, "tts_synthesis_seconds_total") == synthesis
 
     # A voice whose onnxruntime session runs on CUDA books its synthesis time as GPU time too.
     voice_state["providers"] = ["CUDAExecutionProvider", "CPUExecutionProvider"]
     voice_state["on_run"] = None
     gpu_app, gpu_metrics = _instrumented(voice_state, cgroup_root)
     assert gpu_app.test_client().post("/", data=json.dumps({"text": "hallo"})).status_code == 200
-    gpu_seconds = _value(gpu_metrics, "client_tts_gpu_seconds_total")
+    gpu_seconds = _value(gpu_metrics, "tts_gpu_seconds_total")
     assert gpu_seconds > 0
-    assert gpu_seconds == _value(gpu_metrics, "client_tts_synthesis_seconds_total")
+    assert gpu_seconds == _value(gpu_metrics, "tts_synthesis_seconds_total")
 
 
 def test_original_routes_unchanged(voice_state, cgroup_root):
@@ -305,7 +309,7 @@ def _contract():
     return {name: (types[name], classes[name]) for name in types}
 
 
-def test_names_match_backend_contract(voice_state, cgroup_root):
+def test_names_match_the_service_contract(voice_state, cgroup_root):
     contract = _contract()
     required = {name for name, (_, cls) in contract.items() if cls == "required"}
     nvml_only = {name for name, (_, cls) in contract.items() if cls == "nvml"}
@@ -317,18 +321,38 @@ def test_names_match_backend_contract(voice_state, cgroup_root):
     client = app.test_client()
     assert client.post("/", data=json.dumps({"text": "hallo"})).status_code == 200
     served = _families(client.get("/metrics").get_data(as_text=True))
-    client = {name: kind for name, kind in served.items() if name.startswith("client_")}
-    assert required <= set(client)
-    assert set(client) <= set(contract)
-    assert set(client) == set(contract), "the GPU case serves every family, optional included"
-    assert client == {name: contract[name][0] for name in client}
+    service = {name: kind for name, kind in served.items() if name.startswith(SERVICE_PREFIXES)}
+    assert required <= set(service)
+    assert set(service) <= set(contract)
+    assert set(service) == set(contract), "the GPU case serves every family, optional included"
+    assert service == {name: contract[name][0] for name in service}
 
     # CPU image: the required families stay, the nvml ones are absent.
     app, _ = _instrumented(voice_state, cgroup_root)
     served = _families(app.test_client().get("/metrics").get_data(as_text=True))
-    client = {name for name in served if name.startswith("client_")}
-    assert required <= client
-    assert not client & nvml_only
+    service = {name for name in served if name.startswith(SERVICE_PREFIXES)}
+    assert required <= service
+    assert not service & nvml_only
+
+
+def test_contract_families_carry_only_the_service_prefixes():
+    families = _families(CONTRACT_FIXTURE.read_text(encoding="utf-8"))
+    assert families
+    assert [name for name in families if not name.startswith(SERVICE_PREFIXES)] == []
+
+
+def test_every_served_family_carries_a_service_or_voice_cache_prefix(voice_state, cgroup_root):
+    """Read off the exposition, not the contract: a family under any other prefix
+    would slip past the contract case, which filters by these prefixes."""
+
+    nvml = FakeNvml(used=1_000_000_000)
+    app, metrics = _instrumented(voice_state, cgroup_root, nvml=nvml)
+    metrics.set_startup_delta(1_000_000_000, 1_536_870_912)
+    client = app.test_client()
+    assert client.post("/", data=json.dumps({"text": "hallo"})).status_code == 200
+    served = _families(client.get("/metrics").get_data(as_text=True))
+    assert served
+    assert [name for name in served if not name.startswith(SERVICE_PREFIXES + VOICE_CACHE_PREFIXES)] == []
 
 
 def _add_voices(voice_state, *names):
