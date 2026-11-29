@@ -3,6 +3,7 @@
 `artifact-store/` holds every voice and wheel the images bake (several GB,
 fetched once, never pushed). Git must ignore it, and the Docker build context
 must exclude it, or a plain `docker build .` would upload the whole store.
+The allow-list re-includes exactly the files the Dockerfiles copy.
 """
 
 from __future__ import annotations
@@ -14,6 +15,7 @@ from pathlib import Path
 import pytest
 
 REPO = Path(__file__).resolve().parents[1]
+DOCKERFILES = (REPO / "Dockerfile.cpu", REPO / "Dockerfile.gpu")
 
 
 def _check_ignore(root: Path, path: str) -> int:
@@ -48,3 +50,33 @@ def test_the_docker_build_context_excludes_the_store():
     assert "artifact-store" in lines
     last_include = max((i for i, line in enumerate(lines) if line.startswith("!")), default=-1)
     assert lines.index("artifact-store") > last_include
+
+
+def _context_sources() -> set[str]:
+    """Sources of every COPY/ADD that reads the repository context; a named
+    context (`--from=`) is not this repository."""
+
+    sources: set[str] = set()
+    for dockerfile in DOCKERFILES:
+        for line in dockerfile.read_text(encoding="utf-8").splitlines():
+            words = line.split()
+            if not words or words[0] not in ("COPY", "ADD"):
+                continue
+            if any(word.startswith("--from=") for word in words):
+                continue
+            sources.update(word for word in words[1:-1] if not word.startswith("--"))
+    return sources
+
+
+def test_the_allow_list_re_includes_exactly_what_the_dockerfiles_copy():
+    """A `!` line no COPY reads widens the context for nothing; a COPY source
+    without its `!` line fails the build."""
+
+    includes = {
+        line.strip()[1:]
+        for line in (REPO / ".dockerignore").read_text(encoding="utf-8").splitlines()
+        if line.strip().startswith("!")
+    }
+    sources = _context_sources()
+    assert sources, "no COPY from the repository context found"
+    assert includes == sources
