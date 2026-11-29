@@ -2,3 +2,5 @@
 piper-tts[http]==1.3.0
 prometheus-client==0.26.0
 pytest==9.1.1
+# tests/test_compose_example.py parses compose.example.yml.
+pyyaml==6.0.4
