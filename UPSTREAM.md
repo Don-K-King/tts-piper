@@ -9,6 +9,7 @@ Two upstreams: the repository this one was forked from, and the library the imag
 | Project | Piper (rhasspy), archived; development continues in OHF-Voice/piper1-gpl |
 | Repository | https://github.com/rhasspy/piper |
 | Fork point | `73c04d81d5590ecc46e522de3601ce7fb29fc2be` (branch `master`, committed 2025-08-26, the last commit of the archived repository) |
+| Fork point in this history | `a3e8360515d18048d97b4a282429f211d5ec561d`: the same commit with the author e-mail address removed, as every commit here carries none - hence another hash than upstream's |
 | Licence | MIT, Copyright (c) 2022 Michael Hansen; text in `LICENSES/MIT-upstream.txt` (the upstream `LICENSE.md` at the fork point, byte for byte) |
 
 The upstream's C++ and training code is not part of this repository.

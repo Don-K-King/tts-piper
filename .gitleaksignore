@@ -4,19 +4,19 @@
 # a public voice name such as en_US-l2arctic-medium. No file of the current tree
 # is listed: `gitleaks dir` over an export of HEAD has nothing to baseline. A new
 # finding outside this list fails tools/check.sh.
-d09b7d02567958162ff86a4a42476740bc3b8a02:src/python_run/piper/voices.json:generic-api-key:1115
-d09b7d02567958162ff86a4a42476740bc3b8a02:src/python_run/piper/voices.json:generic-api-key:2359
-d09b7d02567958162ff86a4a42476740bc3b8a02:src/python_run/piper/voices.json:generic-api-key:2391
-d09b7d02567958162ff86a4a42476740bc3b8a02:src/python_run/piper/voices.json:generic-api-key:2580
-d09b7d02567958162ff86a4a42476740bc3b8a02:src/python_run/piper/voices.json:generic-api-key:3320
-d09b7d02567958162ff86a4a42476740bc3b8a02:src/python_run/piper/voices.json:generic-api-key:3352
-d09b7d02567958162ff86a4a42476740bc3b8a02:src/python_run/piper/voices.json:generic-api-key:3476
-a9be4c0314d4e4136917c6777faf68b984cf6c3f:src/python_run/piper/voices.json:generic-api-key:313
-a9be4c0314d4e4136917c6777faf68b984cf6c3f:src/python_run/piper/voices.json:generic-api-key:345
-a9be4c0314d4e4136917c6777faf68b984cf6c3f:src/python_run/piper/voices.json:generic-api-key:1218
-a9be4c0314d4e4136917c6777faf68b984cf6c3f:src/python_run/piper/voices.json:generic-api-key:2706
-a9be4c0314d4e4136917c6777faf68b984cf6c3f:src/python_run/piper/voices.json:generic-api-key:3214
-a9be4c0314d4e4136917c6777faf68b984cf6c3f:src/python_run/piper/voices.json:generic-api-key:3311
-a9be4c0314d4e4136917c6777faf68b984cf6c3f:src/python_run/piper/voices.json:generic-api-key:3503
-a9be4c0314d4e4136917c6777faf68b984cf6c3f:src/python_run/piper/voices.json:generic-api-key:3689
-d09b7d02567958162ff86a4a42476740bc3b8a02:src/python_run/piper/voices.json:generic-api-key:4033
+b97d26d7482b6edc6b84f074e673e511f14c97dd:src/python_run/piper/voices.json:generic-api-key:1115
+b97d26d7482b6edc6b84f074e673e511f14c97dd:src/python_run/piper/voices.json:generic-api-key:2359
+b97d26d7482b6edc6b84f074e673e511f14c97dd:src/python_run/piper/voices.json:generic-api-key:2391
+b97d26d7482b6edc6b84f074e673e511f14c97dd:src/python_run/piper/voices.json:generic-api-key:2580
+b97d26d7482b6edc6b84f074e673e511f14c97dd:src/python_run/piper/voices.json:generic-api-key:3320
+b97d26d7482b6edc6b84f074e673e511f14c97dd:src/python_run/piper/voices.json:generic-api-key:3352
+b97d26d7482b6edc6b84f074e673e511f14c97dd:src/python_run/piper/voices.json:generic-api-key:3476
+85d4dcf782f5a78798b7cfc9634993be6df91de3:src/python_run/piper/voices.json:generic-api-key:313
+85d4dcf782f5a78798b7cfc9634993be6df91de3:src/python_run/piper/voices.json:generic-api-key:345
+85d4dcf782f5a78798b7cfc9634993be6df91de3:src/python_run/piper/voices.json:generic-api-key:1218
+85d4dcf782f5a78798b7cfc9634993be6df91de3:src/python_run/piper/voices.json:generic-api-key:2706
+85d4dcf782f5a78798b7cfc9634993be6df91de3:src/python_run/piper/voices.json:generic-api-key:3214
+85d4dcf782f5a78798b7cfc9634993be6df91de3:src/python_run/piper/voices.json:generic-api-key:3311
+85d4dcf782f5a78798b7cfc9634993be6df91de3:src/python_run/piper/voices.json:generic-api-key:3503
+85d4dcf782f5a78798b7cfc9634993be6df91de3:src/python_run/piper/voices.json:generic-api-key:3689
+b97d26d7482b6edc6b84f074e673e511f14c97dd:src/python_run/piper/voices.json:generic-api-key:4033
