@@ -28,7 +28,7 @@ docker buildx build --load -f Dockerfile.gpu \
 
 ## Laufzeitwerte
 
-Vorgaben des Abbilds (`ENV` der Dockerfiles); eine Compose-Datei überschreibt sie bei Bedarf.
+Vorgaben des Abbilds (`ENV` der Dockerfiles, sonst im Code); eine Compose-Datei überschreibt sie bei Bedarf.
 
 | Variable | Vorgabe | Wirkung |
 |---|---|---|
@@ -39,6 +39,7 @@ Vorgaben des Abbilds (`ENV` der Dockerfiles); eine Compose-Datei überschreibt s
 | `PIPER_MAX_LOADED_VOICES` | `5` | höchstens so viele Stimmen bleiben geladen (je eine onnxruntime-Sitzung); die Startstimme zählt mit und wird nie verdrängt |
 | `PIPER_VERIFY_ALL_VOICES` | `false` | `true` prüft beim Start zusätzlich jede Stimme von `PIPER_REQUIRED_VOICES_MANIFEST` auf Vorhandensein |
 | `PIPER_REQUIRED_VOICES_MANIFEST` | `/app/required-voices.txt` | die Stimmenliste aus dem Bau |
+| `PIPER_WARMUP_TIMEOUT_SECONDS` | `180` (im Code, kein `ENV`) | so viele Sekunden wartet der Start auf eine Aufwärm-Synthese der Startstimme, bevor der Port öffnet; danach startet der Dienst ohne sie (eine Warnzeile im Log). Leer, `0`, negativ oder keine Zahl ergibt `180`; einen Wert «ohne Limit» gibt es nicht, ein übergrosser Wert wird mit einer Warnung auf rund 292 Jahre gekappt |
 | `PIPER_STRICT_LOCAL_ONLY` | `true` | ohne Wirkung: der Dienst lädt nie herunter; ein anderer Wert ergibt nur eine Warnung im Log |
 
 Die Offline-Schalter `HF_HUB_OFFLINE`, `TRANSFORMERS_OFFLINE`, `HF_DATASETS_OFFLINE`, `HF_HUB_DISABLE_TELEMETRY` und `DO_NOT_TRACK` setzt das Abbild selbst auf `1`.

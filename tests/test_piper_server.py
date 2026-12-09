@@ -574,6 +574,27 @@ def test_warmup_timeout_from_env():
         assert server.warmup_timeout_from_env({"PIPER_WARMUP_TIMEOUT_SECONDS": bad}) == 180
 
 
+def test_an_invalid_warm_up_limit_logs_one_warning(caplog):
+    with caplog.at_level(logging.WARNING, logger="piper_server"):
+        server.warmup_timeout_from_env({"PIPER_WARMUP_TIMEOUT_SECONDS": "soon"})
+    assert len(caplog.records) == 1
+    assert "PIPER_WARMUP_TIMEOUT_SECONDS='soon'" in caplog.records[0].getMessage()
+
+
+def test_an_oversized_warm_up_limit_is_capped_and_joinable(caplog):
+    """Thread.join() overflows above threading.TIMEOUT_MAX; the start must not crash."""
+    for huge in ("1e10", "99999999999"):
+        caplog.clear()
+        with caplog.at_level(logging.WARNING, logger="piper_server"):
+            value = server.warmup_timeout_from_env({"PIPER_WARMUP_TIMEOUT_SECONDS": huge})
+        assert value == threading.TIMEOUT_MAX
+        assert len(caplog.records) == 1
+        thread = threading.Thread(target=lambda: None)
+        thread.start()
+        thread.join(value)
+        assert not thread.is_alive()
+
+
 def test_a_hanging_warm_up_gives_up_and_the_server_starts(voice_state, monkeypatch, caplog):
     """A synthesis that never returns is abandoned after the limit; main() goes on serving."""
     release = threading.Event()
@@ -590,6 +611,9 @@ def test_a_hanging_warm_up_gives_up_and_the_server_starts(voice_state, monkeypat
         with caplog.at_level(logging.INFO, logger="piper_server"):
             server.main()
         elapsed = time.monotonic() - started
+        # Only a daemon thread lets the process exit while the warm-up still hangs.
+        warm = [t for t in threading.enumerate() if t.name == "warm-up"]
+        assert warm and all(t.daemon for t in warm)
     finally:
         release.set()
 

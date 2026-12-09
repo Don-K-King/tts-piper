@@ -715,7 +715,8 @@ def instrument(app, metrics, cap=DEFAULT_MAX_VOICES):
 
 
 def warmup_timeout_from_env(environ=None):
-    """Seconds main() waits for the warm-up: a finite number > 0, else DEFAULT_WARMUP_TIMEOUT."""
+    """Seconds main() waits for the warm-up: a finite number > 0 (capped at threading.TIMEOUT_MAX),
+    else DEFAULT_WARMUP_TIMEOUT."""
     raw = (os.environ if environ is None else environ).get(WARMUP_TIMEOUT_ENV)
     if raw is None or raw == "":
         return DEFAULT_WARMUP_TIMEOUT
@@ -729,6 +730,13 @@ def warmup_timeout_from_env(environ=None):
             WARMUP_TIMEOUT_ENV, raw, DEFAULT_WARMUP_TIMEOUT,
         )
         return DEFAULT_WARMUP_TIMEOUT
+    if value > threading.TIMEOUT_MAX:
+        # Thread.join() raises OverflowError above TIMEOUT_MAX and the start aborts (exit 134).
+        _LOGGER.warning(
+            "%s=%r exceeds the longest possible wait; using %.0f",
+            WARMUP_TIMEOUT_ENV, raw, threading.TIMEOUT_MAX,
+        )
+        return threading.TIMEOUT_MAX
     return value
 
 
