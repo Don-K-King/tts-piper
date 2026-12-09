@@ -25,6 +25,7 @@ import gc
 import io
 import os
 import logging
+import math
 import sys
 import threading
 import time
@@ -70,6 +71,10 @@ REQUEST_BUCKETS = (0.1, 0.25, 0.5, 1.0, 2.5, 5.0, 10.0, 30.0)
 # and PTX for compute_90 only, so the driver JIT-compiles the CUDA kernels for sm_120 on first
 # use. Paid here, whatever the cause, the port opens only once synthesis is fast.
 WARMUP_TEXT = "test."
+# A warm-up that hangs instead of failing would keep the port closed for good; past this limit
+# the server serves without it and the first real request meets whatever still blocks.
+WARMUP_TIMEOUT_ENV = "PIPER_WARMUP_TIMEOUT_SECONDS"
+DEFAULT_WARMUP_TIMEOUT = 180.0
 
 # The contract has no *_created samples; clients ignore them, they only cost bytes.
 disable_created_metrics()
@@ -709,13 +714,31 @@ def instrument(app, metrics, cap=DEFAULT_MAX_VOICES):
     app.add_url_rule(METRICS_PATH, METRICS_ENDPOINT, metrics_view, methods=["GET"])
 
 
-def warm_up(app):
+def warmup_timeout_from_env(environ=None):
+    """Seconds main() waits for the warm-up: a finite number > 0, else DEFAULT_WARMUP_TIMEOUT."""
+    raw = (os.environ if environ is None else environ).get(WARMUP_TIMEOUT_ENV)
+    if raw is None or raw == "":
+        return DEFAULT_WARMUP_TIMEOUT
+    try:
+        value = float(raw)
+    except ValueError:
+        value = None
+    if value is None or not math.isfinite(value) or value <= 0:
+        _LOGGER.warning(
+            "%s=%r is not a number of seconds > 0; using %g",
+            WARMUP_TIMEOUT_ENV, raw, DEFAULT_WARMUP_TIMEOUT,
+        )
+        return DEFAULT_WARMUP_TIMEOUT
+    return value
+
+
+def _synthesize_warm_up(app):
     """Synthesize WARMUP_TEXT once with the startup voice; True when it produced audio.
 
     Calls the voice directly, never the Flask view: Flask refuses add_url_rule() once an app
-    has handled a request, and instrument() still adds routes. Runs before instrument(), so the
-    synthesis counters start at 0. Never raises: a failed warm-up is logged and the server
-    starts anyway - the first real request then pays the cost or shows the same error.
+    has handled a request, and instrument() still adds routes. Never raises: a failed warm-up
+    is logged and the server starts anyway - the first real request then pays the cost or
+    shows the same error.
     """
     started = time.monotonic()
     try:
@@ -730,6 +753,32 @@ def warm_up(app):
         "warm-up synthesis took %.1f s (%d audio chunks)", time.monotonic() - started, chunks
     )
     return chunks > 0
+
+
+def warm_up(app, timeout=None):
+    """Run the warm-up synthesis, waiting at most `timeout` seconds (None: from the env).
+
+    Runs before instrument(), so the synthesis counters start at 0. The synthesis runs in a
+    daemon thread only so that it can be abandoned: until the limit nothing else runs, and
+    past it the thread is left to finish or hang on its own while the server starts. A late
+    finish counts nothing - the synthesis timer passes through without an active request.
+    True when the warm-up produced audio within the limit.
+    """
+    if timeout is None:
+        timeout = warmup_timeout_from_env()
+    result = []
+    thread = threading.Thread(
+        target=lambda: result.append(_synthesize_warm_up(app)), name="warm-up", daemon=True
+    )
+    thread.start()
+    thread.join(timeout)
+    if thread.is_alive():
+        _LOGGER.warning(
+            "warm-up synthesis still running after %g s (%s); serving without it",
+            timeout, WARMUP_TIMEOUT_ENV,
+        )
+        return False
+    return bool(result and result[0])
 
 
 def not_a_metrics_scrape(record):

@@ -4,7 +4,7 @@
     {"path": "/opt/baked-voices", "min_count": 2},
     {"path": "/opt/baked-voices/de_DE-thorsten-high.onnx", "sha256": "9df1c43c61149ef9b39e618e2b861fbe41e1fcea9390b2dac62e8761573ea4f1"},
     {"path": "/opt/baked-voices/de_DE-thorsten-high.onnx.json", "sha256": "6de734444e4c3f9e33b7ebe2746dbc19b71e85f613e79c65acf623200b99a76a"},
-    {"path": "/app/piper_server.py", "sha256": "635b027e295d0799ff1ee3371010c0e8dec4f148a3d89ffe19b7782c1788fe00"},
+    {"path": "/app/piper_server.py", "sha256": "a4a839f557e12208c060a1f0c477481430193f0da7320a86b8e5cbc9e153af2f"},
     {"path": "/app/entrypoint.sh", "sha256": "ba3578c18dae174e1355b29521691e377dce431821c5ff66cd92dc557ba7b8c7"},
     {"path": "/app/manage_voices.py", "sha256": "47f3baffc5febabd911da6d255d683cc5be14a03b46481f2fea9c00fcbbb7561"},
     {"path": "/tmp/requirements.txt", "sha256": "bec5bc037df40567dad4a4ce42923ad8a9b392ba75739f9743dd579edbbceb02"}

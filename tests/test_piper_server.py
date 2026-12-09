@@ -11,6 +11,8 @@ import io
 import json
 import logging
 import sys
+import threading
+import time
 import wave
 from pathlib import Path
 from types import SimpleNamespace
@@ -524,7 +526,8 @@ def test_the_unchanged_fallback_still_cannot_download(monkeypatch):
 
 
 def test_main_synthesizes_once_before_it_serves(voice_state, monkeypatch, caplog):
-    """The warm-up runs the package's synthesis view before app.run(), outside the counters."""
+    """The warm-up calls the startup voice directly, not the synthesis route, before app.run()
+    and outside the counters."""
     runs = []
     served = []
     voice_state["on_run"] = lambda: runs.append(len(served))
@@ -538,6 +541,7 @@ def test_main_synthesizes_once_before_it_serves(voice_state, monkeypatch, caplog
     # One sentence, synthesized while nothing was served yet.
     assert runs == [0]
     assert "warm-up synthesis took" in caplog.text
+    assert "still running" not in caplog.text
     values = _sample_values(served[0].test_client().get("/metrics").get_data(as_text=True))
     assert values[("tts_requests_total", ())] == 0
 
@@ -559,3 +563,44 @@ def test_a_failed_warm_up_still_starts_the_server(voice_state, monkeypatch, capl
     assert len(served) == 1
     assert "warm-up synthesis" in caplog.text
     assert "warm-up synthesis took" not in caplog.text
+
+
+def test_warmup_timeout_from_env():
+    assert server.warmup_timeout_from_env({}) == 180
+    assert server.warmup_timeout_from_env({"PIPER_WARMUP_TIMEOUT_SECONDS": ""}) == 180
+    assert server.warmup_timeout_from_env({"PIPER_WARMUP_TIMEOUT_SECONDS": "300"}) == 300
+    assert server.warmup_timeout_from_env({"PIPER_WARMUP_TIMEOUT_SECONDS": " 2.5 "}) == 2.5
+    for bad in ("0", "-1", "soon", "nan", "inf"):
+        assert server.warmup_timeout_from_env({"PIPER_WARMUP_TIMEOUT_SECONDS": bad}) == 180
+
+
+def test_a_hanging_warm_up_gives_up_and_the_server_starts(voice_state, monkeypatch, caplog):
+    """A synthesis that never returns is abandoned after the limit; main() goes on serving."""
+    release = threading.Event()
+    served = []
+    # Bounded wait, so the test ends even where no limit exists - and then fails on the time.
+    voice_state["on_run"] = lambda: release.wait(10)
+    monkeypatch.setattr(flask.Flask, "run", lambda app, *a, **kw: served.append(app))
+    monkeypatch.setattr(server.GpuReader, "load", staticmethod(lambda: (None, "none")))
+    monkeypatch.setattr(server.piper_voice, "onnxruntime", server.piper_voice.onnxruntime)
+    monkeypatch.setenv("PIPER_WARMUP_TIMEOUT_SECONDS", "0.3")
+    monkeypatch.setattr(sys, "argv", ["x", *_argv(voice_state)])
+    started = time.monotonic()
+    try:
+        with caplog.at_level(logging.INFO, logger="piper_server"):
+            server.main()
+        elapsed = time.monotonic() - started
+    finally:
+        release.set()
+
+    assert elapsed < 5
+    assert len(served) == 1
+    warnings = [
+        r for r in caplog.records if r.name == "piper_server" and r.levelno == logging.WARNING
+    ]
+    assert [r.getMessage() for r in warnings] == [
+        "warm-up synthesis still running after 0.3 s (PIPER_WARMUP_TIMEOUT_SECONDS);"
+        " serving without it"
+    ]
+    values = _sample_values(served[0].test_client().get("/metrics").get_data(as_text=True))
+    assert values[("tts_requests_total", ())] == 0
