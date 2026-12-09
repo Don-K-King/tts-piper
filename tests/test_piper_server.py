@@ -521,3 +521,41 @@ def test_the_unchanged_fallback_still_cannot_download(monkeypatch):
     server.main()
     with pytest.raises(server.InternetDisabled):
         piper_http_server.urlopen("https://huggingface.co/")
+
+
+def test_main_synthesizes_once_before_it_serves(voice_state, monkeypatch, caplog):
+    """The warm-up runs the package's synthesis view before app.run(), outside the counters."""
+    runs = []
+    served = []
+    voice_state["on_run"] = lambda: runs.append(len(served))
+    monkeypatch.setattr(flask.Flask, "run", lambda app, *a, **kw: served.append(app))
+    monkeypatch.setattr(server.GpuReader, "load", staticmethod(lambda: (None, "none")))
+    monkeypatch.setattr(server.piper_voice, "onnxruntime", server.piper_voice.onnxruntime)
+    monkeypatch.setattr(sys, "argv", ["x", *_argv(voice_state)])
+    with caplog.at_level(logging.INFO, logger="piper_server"):
+        server.main()
+
+    # One sentence, synthesized while nothing was served yet.
+    assert runs == [0]
+    assert "warm-up synthesis took" in caplog.text
+    values = _sample_values(served[0].test_client().get("/metrics").get_data(as_text=True))
+    assert values[("tts_requests_total", ())] == 0
+
+
+def test_a_failed_warm_up_still_starts_the_server(voice_state, monkeypatch, caplog):
+    served = []
+
+    def broken_run():
+        raise RuntimeError("CUDA failure")
+
+    voice_state["on_run"] = broken_run
+    monkeypatch.setattr(flask.Flask, "run", lambda app, *a, **kw: served.append(app))
+    monkeypatch.setattr(server.GpuReader, "load", staticmethod(lambda: (None, "none")))
+    monkeypatch.setattr(server.piper_voice, "onnxruntime", server.piper_voice.onnxruntime)
+    monkeypatch.setattr(sys, "argv", ["x", *_argv(voice_state)])
+    with caplog.at_level(logging.INFO, logger="piper_server"):
+        server.main()
+
+    assert len(served) == 1
+    assert "warm-up synthesis" in caplog.text
+    assert "warm-up synthesis took" not in caplog.text

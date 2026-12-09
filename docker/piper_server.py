@@ -64,6 +64,12 @@ CUDA_ARENA_OPTIONS = {"arena_extend_strategy": "kSameAsRequested"}
 CGROUP_ROOT = "/sys/fs/cgroup"
 # Tops out at 30 s, the request timeout a client allows one synthesis segment.
 REQUEST_BUCKETS = (0.1, 0.25, 0.5, 1.0, 2.5, 5.0, 10.0, 30.0)
+# One synthesis before the server listens. Measured on an RTX 5090 (three fresh containers):
+# the first POST / took 58-65 s, every later one about 0.1 s - past the 30 s a client allows
+# one segment. Likely cause, not isolated: onnxruntime-gpu 1.23.2 ships SASS for sm_60..sm_90
+# and PTX for compute_90 only, so the driver JIT-compiles the CUDA kernels for sm_120 on first
+# use. Paid here, whatever the cause, the port opens only once synthesis is fast.
+WARMUP_TEXT = "test."
 
 # The contract has no *_created samples; clients ignore them, they only cost bytes.
 disable_created_metrics()
@@ -703,6 +709,29 @@ def instrument(app, metrics, cap=DEFAULT_MAX_VOICES):
     app.add_url_rule(METRICS_PATH, METRICS_ENDPOINT, metrics_view, methods=["GET"])
 
 
+def warm_up(app):
+    """Synthesize WARMUP_TEXT once with the startup voice; True when it produced audio.
+
+    Calls the voice directly, never the Flask view: Flask refuses add_url_rule() once an app
+    has handled a request, and instrument() still adds routes. Runs before instrument(), so the
+    synthesis counters start at 0. Never raises: a failed warm-up is logged and the server
+    starts anyway - the first real request then pays the cost or shows the same error.
+    """
+    started = time.monotonic()
+    try:
+        cells = _closure_cells(app.view_functions[SYNTH_ENDPOINT])
+        voices = cells[VOICES_CELL].cell_contents
+        voice = voices[cells[DEFAULT_VOICE_CELL].cell_contents]
+        chunks = sum(1 for _chunk in voice.synthesize(WARMUP_TEXT))
+    except Exception:  # noqa: BLE001 - a broken synthesis must not keep the server down
+        _LOGGER.exception("warm-up synthesis failed after %.1f s", time.monotonic() - started)
+        return False
+    _LOGGER.info(
+        "warm-up synthesis took %.1f s (%d audio chunks)", time.monotonic() - started, chunks
+    )
+    return chunks > 0
+
+
 def not_a_metrics_scrape(record):
     """werkzeug access-log filter: one line per metrics scrape would drown the synthesis lines."""
     return '"GET /metrics' not in record.getMessage()
@@ -723,6 +752,7 @@ def main():
     app, run_args, run_kwargs = capture_package_app()
     close_internet_routes(app)
     metrics.set_startup_delta(before, metrics.gpu.memory_used_total())
+    warm_up(app)
 
     # Logged only now: main() above configured logging, an earlier line would have pre-empted
     # its basicConfig() and with it the package's --debug switch.
