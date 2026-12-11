@@ -20,6 +20,16 @@ docker buildx build --load -f Dockerfile.gpu \
 
 The build argument `BAKED_VOICES` is `all` by default (every voice of the list); a space-separated selection bakes only those. A voice missing from `piper-voices` stops the build with its name. Details, run-time variables and routes: [docs/betrieb.md](docs/betrieb.md) (German).
 
+### Modelle lokal (Artefakt-Store, Deutsch)
+
+| Frage | Antwort |
+|---|---|
+| Wo liegen die Modelle? | Die 46 Stimmen (92 Dateien `.onnx` + `.onnx.json`) in `artifact-store/piper/rhasspy-piper-voices-e9c8a3944435/`, die Python-Wheels unter `artifact-store/python/`. Revision, Grösse und sha256 jeder Datei stehen in `tools/artifact-store/manifest.json` |
+| Kommen sie auf GitHub? | Nie. `/artifact-store/` steht in `.gitignore` (mehrere GB); der Ordner bleibt nur in diesem lokalen Checkout |
+| Liegen sie lokal vor | Der Docker-Build des Dienstes (`tools/artifact-store/fetch.py contexts <target>`, so ruft ihn auch der Build-Daemon auf) nimmt sie direkt aus dem Ordner und lädt nichts herunter |
+| Fehlt eine Datei | Derselbe Aufruf lädt genau diese Datei einmal neu von Hugging Face (`rhasspy/piper-voices`; Wheels von PyPI), prüft Grösse und sha256 und legt sie im Ordner ab; ab dann gilt wieder die Zeile darüber. Eine vorhandene Datei mit falschem sha256 bricht den Build ab und wird nie still überschrieben |
+| Selbst prüfen | `python3 tools/artifact-store/fetch.py status` (vorhanden/fehlend), `verify` (sha256 aller Dateien), `ensure` (Fehlendes laden) |
+
 ## Start
 
 With Compose, one service on an internal network ([compose.example.yml](compose.example.yml)):
